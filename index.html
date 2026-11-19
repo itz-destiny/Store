@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savage: Wear the Moment</title>
+<meta name="description" content="Football's viral moments, printed on shirts and sweaters. Pick a moment, pick a colour, wear it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800;900&family=Pixelify+Sans:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --CW:200px;
+  --MH:min(78vh,62vw);
+  --sans:"Inter",system-ui,-apple-system,sans-serif;
+  --pixel:"Pixelify Sans",monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --red:#9E1B14;
+  --mustard:#F2C14E;
+  --ink:#1a0d0b;
+}
+@media (max-width:767px){:root{--MH:min(72svh,150vw)}}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#120807;color:#fff;font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
+
+/* dark brand glass */
+.glass{
+  background:linear-gradient(155deg,rgba(70,26,20,.46),rgba(22,10,9,.42) 48%,rgba(74,28,22,.44));
+  -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.04),0 20px 50px -24px rgba(0,0,0,.7);
+}
+
+/* stadium scene */
+.room{position:fixed;inset:-3%;filter:blur(2.5px) saturate(1.05);transform:scale(1.08);will-change:transform}
+.room svg{width:100%;height:100%;display:block}
+.room::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(255,200,120,.06),rgba(10,4,3,.45))}
+
+/* ghost word */
+.ghost{position:fixed;z-index:2;left:50%;top:calc(50% - var(--MH)*.40);font-family:var(--pixel);font-weight:700;font-size:min(calc(var(--MH)*.34),17vw);line-height:.8;letter-spacing:-.02em;white-space:nowrap;color:rgba(242,193,78,.16);-webkit-text-stroke:1px rgba(242,193,78,.38);transform:translate(-50%,0) rotate(-6deg);pointer-events:none;will-change:transform}
+.ghost span{display:inline-block}
+
+/* logo */
+.logo{position:fixed;z-index:30;left:max(18px,1.8vw);top:4.2vh;height:48px;display:flex;align-items:center;text-decoration:none}
+.logo b{display:block;padding:6px 12px 8px;background:var(--red);color:var(--mustard);font-family:var(--pixel);font-size:22px;line-height:1;transform:rotate(-6deg);box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+
+/* tabs */
+.tabs{position:fixed;z-index:30;top:4.2vh;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:5px;border-radius:999px}
+.tabs button{position:relative;z-index:1;flex:none;height:38px;padding:0 24px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;color:rgba(255,255,255,.72);transition:color .4s var(--ease)}
+.tabs button.on{color:var(--ink)}
+.pill{position:absolute;left:0;top:5px;height:38px;border-radius:999px;background:var(--mustard);box-shadow:0 4px 14px -6px rgba(0,0,0,.5);transition:transform .6s var(--ease),width .6s var(--ease)}
+
+/* rail */
+.rail{position:fixed;z-index:30;left:max(18px,1.8vw);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;padding:8px;border-radius:999px}
+.rail button{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:rgba(255,255,255,.78);transition:background .3s var(--ease),color .3s var(--ease)}
+.rail button:hover{background:rgba(255,255,255,.12)}
+.rail button.on{background:var(--mustard);color:var(--ink)}
+.rail svg{width:20px;height:20px}
+.rail .tip{position:absolute;left:calc(100% + 14px);top:50%;transform:translate(-6px,-50%);padding:6px 10px;border-radius:8px;background:rgba(20,8,7,.85);color:#fff;font-size:12px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease)}
+.rail button:hover .tip{opacity:1;transform:translate(0,-50%)}
+.badge{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px rgba(20,8,7,.6)}
+.badge:empty{display:none}
+.badge.pop{animation:pop .5s var(--ease)}
+@keyframes pop{40%{transform:scale(1.5)}}
+
+/* stage + arc cards */
+.stage{position:fixed;inset:0;z-index:10;touch-action:pan-y;cursor:grab}
+.stage .card{cursor:pointer}
+.stage.grabbing,.stage.grabbing .card{cursor:grabbing}
+.arc{position:absolute;left:50%;top:50%;width:0;height:0}
+.card{position:absolute;left:calc(var(--CW)*-.5);top:calc(var(--CW)*-.71);width:var(--CW);height:calc(var(--CW)*1.42);border-radius:22px;overflow:hidden;text-shadow:0 1px 8px rgba(0,0,0,.3);will-change:transform,opacity;
+  /* no backdrop blur on the moving cards (it halves the frame rate); the scene is already blurred, so a denser tint reads the same */
+  background:linear-gradient(155deg,rgba(96,34,26,.58),rgba(28,12,10,.52) 48%,rgba(86,32,24,.56));
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.card .g{position:absolute;left:8%;right:8%;top:5%;height:66%;filter:drop-shadow(0 14px 14px rgba(0,0,0,.35))}
+.card .g svg{width:100%;height:100%;display:block}
+.card .nm,.card .pr{position:absolute;left:0;right:0;text-align:center;white-space:nowrap}
+.card .nm{bottom:17%;font-weight:500;font-size:calc(var(--CW)*.068)}
+.card .pr{bottom:7%;font-weight:700;font-size:calc(var(--CW)*.095);color:var(--mustard)}
+.card .sheen{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);transform:translateX(-120%);pointer-events:none}
+.card.sh .sheen{animation:sheen 1s var(--ease)}
+@keyframes sheen{to{transform:translateX(120%)}}
+
+/* model */
+.model{position:fixed;z-index:50;left:50%;bottom:0;height:var(--MH);aspect-ratio:750/1600;transform:translateX(-50%);cursor:pointer;touch-action:pan-y}
+.fig{position:absolute;inset:0;background:no-repeat 0 0/100% 100%}
+.fig .print,.tp{position:absolute;left:31%;width:38%;top:35%;height:22%;opacity:.95}
+.fig .print svg,.tp svg{width:100%;height:100%;display:block}
+.fig.light .print,.model.light .tp{mix-blend-mode:multiply}
+.fig.light .print{opacity:1}
+#mCur{visibility:hidden}
+/* 360° turn: sprite frames drawn on a canvas, prints follow the body */
+#turn{position:absolute;inset:0;width:100%;height:100%;display:none}
+.tp{display:none;opacity:0;will-change:transform,opacity}
+#tpB{top:33%}
+.model.turning #turn,.model.turning .tp{display:block}
+.hint{position:absolute;left:50%;bottom:calc(4.6vh + 112px);transform:translateX(-50%);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none;animation:hint 2.4s var(--ease) infinite;transition:opacity .4s}
+.hint.gone{opacity:0}
+@keyframes hint{50%{transform:translate(-50%,-4px)}}
+#mNext{clip-path:inset(0 0 100% 0)}
+.grid{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.22) 5px 6px);mix-blend-mode:screen;clip-path:inset(0 0 100% 0);
+  -webkit-mask:no-repeat 0 0/100% 100%;mask:no-repeat 0 0/100% 100%}
+.scan{position:absolute;left:-14%;width:128%;top:0;height:2px;opacity:0;
+  background:linear-gradient(90deg,transparent,#fff 18%,#fff 82%,transparent);
+  box-shadow:0 0 18px 4px rgba(255,255,255,.75),0 0 60px 10px rgba(242,193,78,.45)}
+.scan::after{content:"";position:absolute;left:0;right:0;bottom:100%;height:calc(var(--MH)*.12);background:linear-gradient(to top,rgba(242,193,78,.28),transparent)}
+
+/* arrows */
+.arrow{position:fixed;z-index:30;top:50%;width:46px;height:46px;margin-top:-23px;border-radius:50%;display:grid;place-items:center;color:rgba(255,255,255,.85)}
+.arrow svg{width:16px;height:16px}
+.arrow.l{left:calc(max(18px,1.8vw) + 76px)}
+.arrow.r{right:max(18px,1.8vw)}
+
+/* build card */
+.buy{position:fixed;z-index:60;left:50%;bottom:4.6vh;transform:translateX(-50%);width:min(860px,calc(100vw - 32px));display:flex;align-items:center;gap:22px;padding:12px 12px 12px 12px;border-radius:24px;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.thumb{position:relative;flex:none;width:64px;height:64px;border-radius:14px;background:rgba(255,255,255,.1);overflow:hidden}
+.thumb svg{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px)}
+.info{flex:1;min-width:0}
+.ln{position:relative;display:block;height:1.15em;line-height:1.15em;overflow:hidden}
+.ln span{position:absolute;left:0;top:0;white-space:nowrap}
+.bn{font-weight:600;font-size:16px}
+.bp{font-weight:600;font-size:14px;color:var(--mustard);margin-top:3px}
+.grp{display:flex;flex-direction:column;gap:7px}
+.lbl{font-size:12px;font-weight:500;opacity:.85}
+.chips,.dots{display:flex;align-items:center}
+.chips{gap:5px}
+.chip{min-width:30px;height:30px;padding:0 6px;border-radius:15px;background:rgba(255,255,255,.12);font-size:12px;font-weight:600;transition:transform .2s var(--ease),background .3s var(--ease),color .3s var(--ease)}
+.chip:hover{background:rgba(255,255,255,.2)}
+.chip.on{background:#fff;color:var(--ink);text-shadow:none}
+.chip:active{transform:scale(.9)}
+.dots{gap:10px;height:30px;padding-left:2px}
+.dot{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);transition:box-shadow .3s var(--ease)}
+.dot.on{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 0 2px rgba(20,8,7,.9),0 0 0 4px var(--mustard)}
+.add{flex:none;height:52px;padding:0 24px;border-radius:16px;background:var(--mustard);color:var(--ink);font-weight:800;font-size:14px;text-shadow:none;display:flex;align-items:center;gap:8px;transition:transform .2s var(--ease),filter .2s}
+.add:hover{filter:brightness(1.07)}
+.add:active{transform:scale(.96)}
+.add svg{width:18px;height:18px}
+
+/* side panel */
+.panel{position:fixed;z-index:80;top:12px;right:12px;bottom:12px;width:min(400px,calc(100vw - 24px));border-radius:26px;display:flex;flex-direction:column;transform:translateX(calc(100% + 24px));transition:transform .55s var(--ease);-webkit-user-select:text;user-select:text}
+.panel.open{transform:none}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 12px}
+.ph h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.x{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1)}
+.x:hover{background:rgba(255,255,255,.18)}
+.pb{flex:1;overflow-y:auto;padding:4px 20px 16px}
+.pf{padding:16px 20px 20px;border-top:1px solid rgba(255,255,255,.1)}
+.muted{color:rgba(255,255,255,.62);font-size:13px;line-height:1.5}
+.btn{width:100%;height:50px;border-radius:14px;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;transition:filter .2s,transform .2s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--mustard);color:var(--ink)}
+.btn.wa{background:#1faa53;color:#fff;margin-top:10px}
+.btn.ghost-btn{background:rgba(255,255,255,.1);color:#fff;margin-top:10px}
+.btn:hover{filter:brightness(1.08)}
+.btn[disabled]{opacity:.6;pointer-events:none}
+.btn svg{width:18px;height:18px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:8px}
+.row.total{font-size:16px;font-weight:800;margin:12px 0 14px}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.item .mini{flex:none;width:60px;height:60px;border-radius:12px;background:rgba(255,255,255,.08);padding:4px}
+.item .mini svg{width:100%;height:100%;display:block}
+.item .meta{flex:1;min-width:0}
+.item .meta b{display:block;font-size:14px;font-weight:700}
+.item .meta span{font-size:12px;color:rgba(255,255,255,.62)}
+.qty{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;font-weight:700}
+.qty button{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.12);font-weight:700}
+.item .price{font-size:14px;font-weight:700;color:var(--mustard);align-self:flex-start}
+.empty{text-align:center;padding:48px 10px}
+.empty svg{width:48px;height:48px;opacity:.4;margin-bottom:12px}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:12px;font-weight:600;color:rgba(255,255,255,.75);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);outline:none;transition:border-color .2s}
+.field textarea{height:76px;padding:12px 14px;resize:none}
+.field select option{color:#111}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--mustard)}
+.field.bad input,.field.bad textarea{border-color:#ff6b5e}
+.done{text-align:center;padding:30px 4px}
+.done .tick{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:var(--mustard);color:var(--ink);display:grid;place-items:center}
+.done .tick svg{width:34px;height:34px}
+.done h3{font-size:22px;font-weight:800;margin-bottom:6px}
+.oid{display:inline-block;margin:14px 0 6px;padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.1);font-family:var(--pixel);font-size:20px;color:var(--mustard);letter-spacing:.04em}
+.count{display:flex;gap:10px;margin:14px 0 22px}
+.count div{flex:1;padding:14px 0;border-radius:14px;background:rgba(0,0,0,.25);text-align:center}
+.count b{display:block;font-family:var(--pixel);font-size:30px;color:var(--mustard)}
+.count span{font-size:11px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.1em}
+.drop{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:rgba(255,255,255,.06);margin-bottom:10px}
+.drop .lock{flex:none;width:48px;height:48px;border-radius:12px;background:repeating-linear-gradient(45deg,rgba(158,27,20,.6) 0 6px,rgba(158,27,20,.35) 6px 12px);display:grid;place-items:center}
+.drop .lock svg{width:20px;height:20px}
+.drop b{display:block;font-size:14px}
+.drop span{font-size:12px;color:rgba(255,255,255,.62)}
+.steps{list-style:none;margin:18px 0 6px;position:relative}
+.steps li{position:relative;padding:0 0 22px 34px;font-size:14px;font-weight:600;color:rgba(255,255,255,.5)}
+.steps li::before{content:"";position:absolute;left:6px;top:2px;width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:#1a0d0b}
+.steps li::after{content:"";position:absolute;left:13px;top:20px;bottom:2px;width:2px;background:rgba(255,255,255,.15)}
+.steps li:last-child::after{display:none}
+.steps li.ok{color:#fff}
+.steps li.ok::before{background:var(--mustard);border-color:var(--mustard)}
+.steps li.now::before{box-shadow:0 0 0 5px rgba(242,193,78,.25)}
+.steps li small{display:block;font-weight:500;font-size:12px;color:rgba(255,255,255,.55)}
+
+/* toast */
+.toast{position:fixed;z-index:90;left:50%;top:calc(4.2vh + 60px);transform:translate(-50%,-12px);padding:10px 12px 10px 16px;border-radius:14px;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease)}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{padding:6px 10px;border-radius:9px;background:var(--mustard);color:var(--ink);font-weight:800;font-size:12px}
+
+/* phones: the hero fills the first screen and the build card sits below it, so the page scrolls */
+@media (max-width:767px){
+  html,body{height:auto}
+  body{overflow-x:hidden;overflow-y:auto}
+  .stage{position:absolute;inset:auto;top:0;left:0;width:100%;height:100svh}
+  .model{position:absolute;bottom:auto;top:calc(100svh - var(--MH))}
+  .ghost{position:absolute;top:calc(50svh - var(--MH)*.40)}
+  .logo{top:calc(4.2vh + 46px);left:12px;height:36px}
+  .logo b{font-size:16px}
+  .tabs button{height:32px;padding:0 16px;font-size:12px}
+  .pill{height:32px}
+  .rail{position:absolute;left:10px;top:calc(100svh - 300px);transform:none}
+  .rail button{width:34px;height:34px}
+  .rail .tip{display:none}
+  .arrow{display:none}
+  /* only the card's top edge peeks over the model, hinting that there is more below */
+  .buy{position:relative;left:auto;bottom:auto;transform:none;margin:calc(100svh - 92px) auto 16px;flex-wrap:wrap;gap:12px 16px;padding-top:22px}
+  .buy::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:rgba(255,255,255,.35)}
+  .info{flex-basis:calc(100% - 82px)}
+  .add{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){.card.sh .sheen{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="room" id="room">
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07050a"/><stop offset=".45" stop-color="#2a0b09"/><stop offset="1" stop-color="#4a120d"/></linearGradient>
+      <radialGradient id="flood" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d8" stop-opacity=".95"/><stop offset=".25" stop-color="#ffd27a" stop-opacity=".45"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+      <radialGradient id="haze" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff6a3d" stop-opacity=".35"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></radialGradient>
+      <pattern id="crowd" width="18" height="14" patternUnits="userSpaceOnUse">
+        <circle cx="4" cy="4" r="2.4" fill="#e8d7b8" opacity=".22"/><circle cx="13" cy="10" r="2.4" fill="#c2261c" opacity=".35"/><circle cx="10" cy="3" r="2" fill="#f2c14e" opacity=".22"/><circle cx="3" cy="11" r="2.2" fill="#fff" opacity=".12"/>
+      </pattern>
+      <linearGradient id="standShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+      <linearGradient id="pitch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5a2a"/><stop offset="1" stop-color="#0d2d14"/></linearGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#sky)"/>
+    <ellipse cx="800" cy="520" rx="900" ry="300" fill="url(#haze)"/>
+    <!-- floodlight towers -->
+    <g stroke="#1a0c0a" stroke-width="10"><line x1="190" y1="140" x2="230" y2="430"/><line x1="1410" y1="140" x2="1370" y2="430"/></g>
+    <g fill="#fff3cf"><rect x="130" y="96" width="120" height="44" rx="6"/><rect x="1350" y="96" width="120" height="44" rx="6"/></g>
+    <circle cx="190" cy="118" r="260" fill="url(#flood)"/><circle cx="1410" cy="118" r="260" fill="url(#flood)"/>
+    <circle cx="800" cy="60" r="180" fill="url(#flood)" opacity=".35"/>
+    <!-- stands -->
+    <path d="M0 330Q800 250 1600 330V600H0Z" fill="#1c0b09"/>
+    <path d="M0 330Q800 250 1600 330V600H0Z" fill="url(#crowd)"/>
+    <path d="M0 330Q800 250 1600 330V600H0Z" fill="url(#standShade)"/>
+    <path d="M0 440Q800 380 1600 440" stroke="#000" stroke-opacity=".35" stroke-width="6" fill="none"/>
+    <!-- LED boards -->
+    <rect x="0" y="592" width="1600" height="26" fill="#9e1b14"/>
+    <g fill="#f2c14e" opacity=".8"><rect x="80" y="600" width="220" height="10"/><rect x="520" y="600" width="220" height="10"/><rect x="960" y="600" width="220" height="10"/><rect x="1400" y="600" width="160" height="10"/></g>
+    <!-- pitch -->
+    <rect x="0" y="618" width="1600" height="282" fill="url(#pitch)"/>
+    <g fill="#fff" opacity=".05"><rect y="618" width="1600" height="24"/><rect y="672" width="1600" height="34"/><rect y="748" width="1600" height="46"/><rect y="846" width="1600" height="54"/></g>
+    <ellipse cx="800" cy="780" rx="300" ry="70" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="4"/>
+    <line x1="0" y1="780" x2="1600" y2="780" stroke="#fff" stroke-opacity=".12" stroke-width="4"/>
+  </svg>
+</div>
+<div class="ghost" id="ghost"><span>s</span><span>a</span><span>v</span><span>a</span><span>g</span><span>e</span></div>
+
+<a class="logo" href="./" aria-label="Savage home"><b>savage</b></a>
+
+<nav class="tabs glass" id="tabs">
+  <span class="pill" id="pill"></span>
+  <button class="on" data-g="shirt">Shirts</button>
+  <button data-g="sweater">Sweaters</button>
+</nav>
+
+<aside class="rail glass" id="rail">
+  <button class="on" data-view="studio" aria-label="Design studio"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 3 3 6.2l1.9 4.1 2.1-.9V21h10V9.4l2.1.9L21 6.2 15.5 3c-.5 1.6-1.9 2.6-3.5 2.6S9 4.6 8.5 3z"/></svg><span class="tip">Design studio</span></button>
+  <button data-view="bag" aria-label="Bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg><span class="badge" id="badge"></span><span class="tip">Bag</span></button>
+  <button data-view="drops" aria-label="Drops"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m12 12.6.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z" fill="currentColor" stroke="none"/></svg><span class="tip">Next drops</span></button>
+  <button data-view="track" aria-label="Track order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h11v10h-11zM13.5 9.5h4l3 3.5V16h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span class="tip">Track order</span></button>
+</aside>
+
+<div class="stage" id="stage"><div class="arc" id="arc"></div></div>
+
+<div class="model" id="model" role="button" aria-label="Turn the model to see the back">
+  <div class="fig" id="mCur"><div class="print"></div></div>
+  <div class="fig" id="mNext"><div class="print"></div></div>
+  <canvas id="turn"></canvas>
+  <div class="tp" id="tpF"></div>
+  <div class="tp" id="tpB"></div>
+  <div class="grid" id="grid"></div>
+  <div class="scan" id="scan"></div>
+  <span class="hint glass" id="hint">↻ Tap me to see the back</span>
+</div>
+
+<button class="arrow l glass" id="prev" aria-label="Previous design"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button>
+<button class="arrow r glass" id="next" aria-label="Next design"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg></button>
+
+<section class="buy glass">
+  <div class="thumb" id="bt"></div>
+  <div class="info">
+    <span class="ln bn" id="bn"></span>
+    <span class="ln bp" id="bp"></span>
+  </div>
+  <div class="grp">
+    <span class="ln lbl" id="bc"></span>
+    <div class="dots" id="dots"></div>
+  </div>
+  <div class="grp">
+    <span class="lbl">Size</span>
+    <div class="chips" id="chips"></div>
+  </div>
+  <button class="add" id="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add to bag</button>
+</section>
+
+<aside class="panel glass" id="panel" aria-hidden="true">
+  <div class="ph"><h2 id="pt"></h2><button class="x" id="px" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2 2 12"/></svg></button></div>
+  <div class="pb" id="pb"></div>
+  <div class="pf" id="pf"></div>
+</aside>
+
+<div class="toast glass" id="toast"><span id="tt"></span><button id="tb">View bag</button></div>
+
+<script src="shared/catalog.js"></script>
+<script>
+const N=10, EASE="cubic-bezier(.2,.8,.2,1)", SCAN="cubic-bezier(.65,0,.35,1)";
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $=id=>document.getElementById(id);
+const mod=(a,n)=>((a%n)+n)%n;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const root=document.documentElement;
+const LIGHT={mustard:1,white:1};
+
+let garment="shirt", colour="black", size="M";
+let bag=Store.get("savage.bag",[]);
+
+let W,H,XS;
+function layout(){
+  W=innerWidth;H=innerHeight;
+  const ph=W<768;
+  root.style.setProperty("--CW",(ph?Math.min(W*.3,170):Math.min(W*.148,H*.33))+"px");
+  XS=(ph?[0,.36,.5,.56,.6,.62]:[0,.215,.345,.432,.49,.52]).map(v=>v*W);
+  movePill();
+}
+function xAt(a){
+  if(a>=5)return XS[5];
+  const i=Math.floor(a),f=a-i;
+  return XS[i]+(XS[i+1]-XS[i])*f;
+}
+
+/* cards: one per design, twice round so the arc loops */
+const arc=$("arc"),cards=[];
+for(let i=0;i<N;i++){
+  const d=DESIGNS[i%5],el=document.createElement("div");
+  el.className="card";
+  el.innerHTML=`<div class="g"></div><div class="nm">${d.name}</div><div class="pr"></div><div class="sheen"></div>`;
+  el.addEventListener("mouseenter",()=>{if(!dragging&&!RM){el.classList.remove("sh");void el.offsetWidth;el.classList.add("sh")}});
+  el.addEventListener("animationend",()=>el.classList.remove("sh"));
+  arc.appendChild(el);
+  cards.push({el,i,d,g:el.querySelector(".g"),pr:el.querySelector(".pr"),seed:Math.random()*Math.PI*2});
+}
+function renderCards(){
+  const price=naira(GARMENTS[garment].price);
+  for(const c of cards){
+    c.g.innerHTML=shirtSVG(garment,colour,c.d.id,'preserveAspectRatio="xMidYMid meet"');
+    c.pr.textContent=price;
+  }
+}
+
+/* state */
+let pos=0,target=0,intro=RM?1:0,ie=0,shownKey="";
+let dragging=false,px=0,py=0,sx=0,sy=0;
+const room=$("room"),ghost=$("ghost"),letters=[...ghost.children];
+const currentDesign=()=>DESIGNS[mod(Math.round(target),5)];
+const comboKey=()=>`${currentDesign().id}|${garment}|${colour}`;
+
+/* model: the front frame and the 360° turn sprite are shot on chroma green. The green
+   (and the video watermark) is keyed out, then the white garment is tinted per colour */
+function keyGreen(p,W,H){
+  for(let i=0;i<p.length;i+=4){
+    const r=p[i],g=p[i+1],b=p[i+2],m=Math.max(r,b),ex=g-m;
+    if(ex>70){p[i+3]=0;continue}
+    if(ex>18)p[i+3]=255*(1-(ex-18)/52);
+    if(g>m)p[i+1]=m; // remove green spill on the edges
+  }
+  for(let y=Math.round(H*.972);y<H;y++)for(let x=Math.round(W*.82);x<W;x++)p[(y*W+x)*4+3]=0;
+}
+function tint(p,W,H,cid){
+  if(cid==="white")return;
+  const hex=colourById(cid).hex,T=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+  const dark=T[0]*.3+T[1]*.59+T[2]*.11<80;
+  // only the garment band: below the chin, above the hands
+  for(let y=Math.round(H*.28),y1=Math.round(H*.84);y<y1;y++){
+    for(let x=0;x<W;x++){
+      const i=(y*W+x)*4;
+      if(p[i+3]<8)continue;
+      const r=p[i],g=p[i+1],b=p[i+2],L=(r+g+b)/3,sat=Math.max(r,g,b)-Math.min(r,g,b);
+      // bright, neutral pixels are fabric; skin is too saturated, trousers too dark
+      const w=clamp((L-90)/40,0,1)*clamp((34-sat)/14,0,1);
+      if(w<=0)continue;
+      const s=L/236;
+      for(let k=0;k<3;k++){
+        const v=dark?T[k]+(L-236)*.34:T[k]*s;
+        p[i+k]=p[i+k]*(1-w)+clamp(v,0,255)*w;
+      }
+    }
+  }
+}
+const loadImg=src=>{const img=new Image();img.src=src;return img.decode().then(()=>img)};
+const baseCache={};
+function keyedBase(gid){
+  return baseCache[gid]||(baseCache[gid]=(async()=>{
+    const img=await loadImg(GARMENTS[gid].front);
+    const W=img.naturalWidth,H=img.naturalHeight;
+    const ctx=Object.assign(document.createElement("canvas"),{width:W,height:H}).getContext("2d",{willReadFrequently:true});
+    ctx.drawImage(img,0,0);
+    const im=ctx.getImageData(0,0,W,H);
+    keyGreen(im.data,W,H);
+    return im;
+  })());
+}
+const figCache={};
+function figureURL(gid,cid){
+  const key=gid+"|"+cid;
+  return figCache[key]||(figCache[key]=(async()=>{
+    const base=await keyedBase(gid);
+    const im=new ImageData(new Uint8ClampedArray(base.data),base.width,base.height);
+    tint(im.data,im.width,im.height,cid);
+    const cv=Object.assign(document.createElement("canvas"),{width:im.width,height:im.height});
+    cv.getContext("2d").putImageData(im,0,0);
+    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+    return URL.createObjectURL(blob);
+  })());
+}
+
+/* 360° turn: 60 frames picked 6° apart (angles measured from the video, which turns at an
+   uneven speed), in a 10-column sprite. The JSON beside each sprite holds the layout and
+   how far the body drifts sideways in each frame */
+const turnInfoCache={},turnCache={};
+function turnInfo(gid){
+  const src=GARMENTS[gid].turn;
+  return turnInfoCache[gid]||(turnInfoCache[gid]=Promise.all([
+    fetch(src.replace(/\.jpg$/,".json")).then(r=>r.json()),loadImg(src)
+  ]).then(([meta,img])=>({meta,img})));
+}
+function turnFrames(gid,cid){
+  const key=gid+"|"+cid;
+  // keep only the current combo's tinted frames in memory
+  for(const k in turnCache)if(k!==key)delete turnCache[k];
+  return turnCache[key]||(turnCache[key]=(async()=>{
+    const {meta,img}=await turnInfo(gid),{w,h,cols}=meta;
+    const ctx=Object.assign(document.createElement("canvas"),{width:w,height:h}).getContext("2d",{willReadFrequently:true});
+    const frames=[];
+    for(let i=0;i<meta.n;i++){
+      ctx.clearRect(0,0,w,h);
+      ctx.drawImage(img,(i%cols)*w,Math.floor(i/cols)*h,w,h,0,0,w,h);
+      const im=ctx.getImageData(0,0,w,h);
+      keyGreen(im.data,w,h);
+      tint(im.data,w,h,cid);
+      const cv=Object.assign(document.createElement("canvas"),{width:w,height:h});
+      cv.getContext("2d").putImageData(im,0,0);
+      frames.push(cv);
+      if(i%10===9)await new Promise(r=>setTimeout(r)); // let the page keep animating
+    }
+    return {meta,frames};
+  })());
+}
+
+/* try-on scan */
+const mCur=$("mCur"),mNext=$("mNext"),grid=$("grid"),scan=$("scan");
+let anims=[],scanId=0;
+function paintFig(el,url,d,gid,cid){
+  el.style.backgroundImage=`url(${url})`;
+  el.dataset.g=gid;
+  el.classList.toggle("light",!!LIGHT[cid]);
+  el.firstElementChild.innerHTML=artSVG(d.id,cid,'preserveAspectRatio="xMidYMin meet"');
+}
+async function tryOn(){
+  shownKey=comboKey();
+  const d=currentDesign(),gid=garment,cid=colour,id=++scanId;
+  updateBuy(d);
+  const url=await figureURL(gid,cid);
+  if(id!==scanId)return;
+  ang=0;tween=null;turnDrag=null;  // a new outfit always scans in from the front
+  anims.forEach(a=>a.cancel());anims=[];
+  paintFig(mNext,url,d,gid,cid);
+  grid.style.webkitMaskImage=grid.style.maskImage=`url(${url})`;
+  const finish=()=>{
+    paintFig(mCur,url,d,gid,cid);mCur.style.visibility="visible";
+    tpF.innerHTML=artSVG(d.id,cid,'preserveAspectRatio="xMidYMin meet"');
+    tpB.innerHTML=backSVG(d.id,cid,'preserveAspectRatio="xMidYMin meet"');
+    model.classList.toggle("light",!!LIGHT[cid]);
+    turnKey=gid+"|"+cid;turnSet=null;drawn="";
+    const k=turnKey;
+    (window.requestIdleCallback||setTimeout)(()=>turnFrames(gid,cid).then(f=>{if(turnKey===k)turnSet=f}));
+  };
+  if(RM){finish();return}
+  const clip=mNext.animate([{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0% 0)"}],{duration:950,easing:SCAN,fill:"forwards"});
+  anims.push(clip,
+    grid.animate([{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0 0)",offset:.5},{clipPath:"inset(100% 0 0 0)"}],{duration:1092,easing:SCAN}),
+    scan.animate([
+      {top:"0%",transform:"scaleX(.2)",opacity:0},
+      {top:"6%",transform:"scaleX(1)",opacity:1,offset:.08},
+      {top:"94%",transform:"scaleX(1)",opacity:1,offset:.92},
+      {top:"100%",transform:"scaleX(.2)",opacity:0}
+    ],{duration:950,easing:SCAN}),
+    mNext.animate([{transform:"scale(1.012)"},{transform:"scale(1)"}],{duration:1250,easing:"ease-out"})
+  );
+  clip.onfinish=()=>{
+    if(id!==scanId)return;
+    finish();
+    anims.forEach(a=>a.cancel());anims=[];
+  };
+}
+
+/* 360° turn: tap to spin to the back (tap again to come round), or drag sideways */
+const model=$("model"),turnCv=$("turn"),tctx=turnCv.getContext("2d"),tpF=$("tpF"),tpB=$("tpB"),hint=$("hint");
+let ang=0,tween=null,turnDrag=null,turnKey="",turnSet=null,drawn="",wasTurning=false;
+try{if(localStorage.getItem("savage.turned"))hint.classList.add("gone")}catch{}
+function turned(){hint.classList.add("gone");try{localStorage.setItem("savage.turned","1")}catch{}}
+async function needTurn(){
+  if(turnSet||!turnKey)return;
+  const k=turnKey,[gid,cid]=k.split("|"),t=await turnFrames(gid,cid);
+  if(turnKey===k)turnSet=t;
+}
+const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function turnTo(to){
+  const d=Math.abs(to-ang);
+  tween=d<.01?null:{from:ang,to,t0:performance.now(),dur:RM?0:Math.max(450,1500*d/180)};
+  if(!tween)ang=mod(to,360)===0?0:to;
+}
+// a tap always goes half a turn on from wherever he is heading
+async function halfTurn(){
+  const base=tween?tween.to:Math.round(ang/180)*180;
+  await needTurn();
+  if(turnSet)turnTo(base+180);
+  turned();
+}
+model.addEventListener("pointerdown",e=>{
+  if(!turnKey)return;
+  turnDrag={x:e.clientX,a:ang,moved:0};
+  model.setPointerCapture(e.pointerId);
+  needTurn();
+});
+model.addEventListener("pointermove",e=>{
+  if(!turnDrag)return;
+  const dx=e.clientX-turnDrag.x;
+  turnDrag.moved=Math.max(turnDrag.moved,Math.abs(dx));
+  // dragging right brings his chest round to the right
+  if(turnDrag.moved>=6&&turnSet){tween=null;ang=turnDrag.a-dx*.55}
+});
+function endTurn(){
+  if(!turnDrag)return;
+  const tap=turnDrag.moved<6;
+  turnDrag=null;
+  if(tap)halfTurn();
+  else{turnTo(Math.round(ang/180)*180);turned()}
+}
+model.addEventListener("pointerup",endTurn);
+model.addEventListener("pointercancel",endTurn);
+model.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();halfTurn()}});
+model.tabIndex=0;
+
+function renderTurn(now){
+  if(tween){
+    const p=tween.dur?Math.min(1,(now-tween.t0)/tween.dur):1;
+    ang=tween.from+(tween.to-tween.from)*easeInOut(p);
+    if(p>=1){ang=mod(tween.to,360)===0?0:tween.to;tween=null}
+  }
+  const on=!!turnSet&&(ang!==0||!!tween||!!turnDrag);
+  if(!on){
+    if(wasTurning){model.classList.remove("turning");mCur.style.opacity="";wasTurning=false}
+    return;
+  }
+  if(!wasTurning){model.classList.add("turning");wasTurning=true}
+  const {meta,frames}=turnSet,n=meta.n,a=mod(ang,360),fp=a/(360/n);
+  const i0=Math.floor(fp)%n,i1=(i0+1)%n,fr=fp-Math.floor(fp);
+  // blend the two nearest frames so the turn has no visible steps
+  const key=i0+"|"+Math.round(fr*16);
+  if(key!==drawn){
+    if(turnCv.width!==meta.w){turnCv.width=meta.w;turnCv.height=meta.h}
+    tctx.clearRect(0,0,meta.w,meta.h);
+    tctx.globalAlpha=1;tctx.drawImage(frames[i0],0,0);
+    if(fr>.04){tctx.globalAlpha=fr;tctx.drawImage(frames[i1],0,0);tctx.globalAlpha=1}
+    drawn=key;
+  }
+  // cross-fade with the sharp front photo over the first and last few degrees
+  const fade=clamp(Math.min(a,360-a)/10,0,1);
+  turnCv.style.opacity=fade;
+  mCur.style.opacity=1-fade;
+  // prints follow the body: drift with it sideways, squash as he turns
+  const cx=(meta.cx[i0]*(1-fr)+meta.cx[i1]*fr)/.38*100;
+  const th=a*Math.PI/180,c=Math.cos(th),s=Math.sin(th);
+  tpF.style.opacity=clamp((c-.15)/.3,0,1)*.95*fade;
+  tpF.style.transform=`translateX(${(cx-s*26).toFixed(1)}%) scaleX(${Math.max(c,.001).toFixed(3)})`;
+  tpB.style.opacity=clamp((-c-.15)/.3,0,1)*.95;
+  tpB.style.transform=`translateX(${(cx+s*26).toFixed(1)}%) scaleX(${Math.max(-c,.001).toFixed(3)})`;
+}
+
+/* build card */
+const bn=$("bn"),bp=$("bp"),bc=$("bc"),bt=$("bt"),dots=$("dots"),chips=$("chips");
+function roll(ln,text){
+  const old=ln.lastElementChild;
+  if(old&&old.textContent===text)return;
+  const nw=document.createElement("span");nw.textContent=text;
+  if(RM||!old){ln.replaceChildren(nw);return}
+  ln.appendChild(nw);
+  old.animate([{transform:"translateY(0)"},{transform:"translateY(-110%)"}],{duration:620,easing:EASE,fill:"forwards"}).onfinish=()=>old.remove();
+  nw.animate([{transform:"translateY(110%)"},{transform:"translateY(0)"}],{duration:620,easing:EASE});
+}
+let thumbKey="";
+function updateBuy(d){
+  roll(bn,`${d.name} ${GARMENTS[garment].label}`);
+  roll(bp,naira(GARMENTS[garment].price));
+  roll(bc,"Colour · "+colourById(colour).name);
+  const k=comboKey();
+  if(k===thumbKey)return;
+  thumbKey=k;
+  bt.innerHTML=shirtSVG(garment,colour,d.id);
+  if(!RM)bt.firstElementChild.animate([{transform:"translateY(70%) scale(.8)"},{transform:"none"}],{duration:650,easing:EASE});
+}
+dots.replaceChildren(...COLOURS.map(c=>{
+  const b=document.createElement("button");
+  b.className="dot"+(c.id===colour?" on":"");b.style.background=c.hex;b.setAttribute("aria-label",c.name);b.title=c.name;
+  b.onclick=()=>setColour(c.id);
+  return b;
+}));
+function setColour(id){
+  if(id===colour)return;
+  colour=id;
+  dots.querySelectorAll(".dot").forEach((x,i)=>x.classList.toggle("on",COLOURS[i].id===id));
+  renderCards();
+  updateBuy(currentDesign());
+}
+chips.replaceChildren(...SIZES.map(s=>{
+  const b=document.createElement("button");
+  b.className="chip"+(s===size?" on":"");b.textContent=s;
+  b.onclick=()=>{size=s;chips.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b))};
+  return b;
+}));
+
+/* garment tabs */
+const tabs=$("tabs"),pill=$("pill");
+function movePill(){
+  const on=tabs.querySelector("button.on");
+  pill.style.width=on.offsetWidth+"px";
+  pill.style.transform=`translateX(${on.offsetLeft}px)`;
+}
+tabs.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.classList.contains("on"))return;
+  tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+  movePill();
+  garment=b.dataset.g;
+  renderCards();
+  target+=5;
+  if(RM)pos=target;
+});
+
+/* bag */
+const badge=$("badge");
+function saveBag(){Store.set("savage.bag",bag);const n=bag.reduce((s,i)=>s+i.qty,0);badge.textContent=n||"";}
+$("add").onclick=()=>{
+  const d=currentDesign();
+  const hit=bag.find(i=>i.design===d.id&&i.garment===garment&&i.colour===colour&&i.size===size);
+  if(hit)hit.qty++;else bag.push({design:d.id,garment,colour,size,qty:1});
+  saveBag();
+  badge.classList.remove("pop");void badge.offsetWidth;badge.classList.add("pop");
+  toast(`${d.name} ${GARMENTS[garment].label} · ${colourById(colour).name} · ${size} added`);
+  if(panelView==="bag")openPanel("bag");
+};
+const itemPrice=i=>GARMENTS[i.garment].price*i.qty;
+const bagTotal=()=>bag.reduce((s,i)=>s+itemPrice(i),0);
+const itemName=i=>`${designById(i.design).name} ${GARMENTS[i.garment].label}`;
+const itemMeta=i=>`${colourById(i.colour).name} · Size ${i.size}`;
+
+let toastT;
+function toast(text){
+  $("tt").textContent=text;
+  $("toast").classList.add("show");
+  clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("show"),3200);
+}
+$("tb").onclick=()=>{$("toast").classList.remove("show");openPanel("bag")};
+
+/* side panel: bag, checkout, done, drops, track */
+const panel=$("panel"),pt=$("pt"),pb=$("pb"),pf=$("pf"),rail=$("rail");
+let panelView=null,countT;
+const ICON={
+  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
+  tick:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2A9.7 9.7 0 0 0 3.6 16.8L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.6.3 2.7 2.7 0 0 0-.9 2c0 1.2.9 2.4 1 2.5.1.2 1.7 2.7 4.2 3.7 1.6.6 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.2.2-.6.2-1.1.1-1.2l-.5-.2z"/></svg>',
+};
+function setRail(view){rail.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.view===(view==="checkout"||view==="done"?"bag":view||"studio")))}
+function closePanel(){panel.classList.remove("open");panel.setAttribute("aria-hidden","true");panelView=null;setRail(null);clearInterval(countT)}
+function openPanel(view,arg){
+  panelView=view;setRail(view);clearInterval(countT);
+  panel.classList.add("open");panel.setAttribute("aria-hidden","false");
+  VIEWS[view](arg);
+}
+$("px").onclick=closePanel;
+rail.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const v=b.dataset.view;
+  if(v==="studio"||v===panelView)closePanel();else openPanel(v);
+});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&panelView)closePanel()});
+
+const VIEWS={
+  bag(){
+    pt.textContent="Your bag";
+    if(!bag.length){
+      pb.innerHTML=`<div class="empty">${ICON.bag}<p class="muted">Your bag is empty.<br>Pick a moment, pick a colour, add it here.</p></div>`;
+      pf.innerHTML=`<button class="btn ghost-btn" style="margin:0" id="keep">Back to the studio</button>`;
+      $("keep").onclick=closePanel;
+      return;
+    }
+    pb.innerHTML=bag.map((i,n)=>`<div class="item">
+      <div class="mini">${shirtSVG(i.garment,i.colour,i.design)}</div>
+      <div class="meta"><b>${itemName(i)}</b><span>${itemMeta(i)}</span>
+        <div class="qty"><button data-q="${n}" data-d="-1" aria-label="Fewer">−</button>${i.qty}<button data-q="${n}" data-d="1" aria-label="More">+</button></div></div>
+      <div class="price">${naira(itemPrice(i))}</div></div>`).join("");
+    pf.innerHTML=`<div class="row"><span class="muted">Subtotal</span><b>${naira(bagTotal())}</b></div>
+      <div class="row"><span class="muted">Delivery</span><span class="muted">Worked out at checkout</span></div>
+      <button class="btn primary" id="go" style="margin-top:12px">Checkout</button>`;
+    pb.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{
+      const i=bag[+b.dataset.q];i.qty+=+b.dataset.d;
+      if(i.qty<1)bag.splice(+b.dataset.q,1);
+      saveBag();VIEWS.bag();
+    });
+    $("go").onclick=()=>openPanel("checkout");
+  },
+
+  checkout(){
+    if(!bag.length)return openPanel("bag");
+    pt.textContent="Checkout";
+    const saved=Store.get("savage.customer",{});
+    pb.innerHTML=`<p class="muted" style="margin-bottom:14px">${bag.reduce((s,i)=>s+i.qty,0)} item(s) · ${naira(bagTotal())}</p>
+      <label class="field"><span>Full name</span><input id="cn" autocomplete="name" value="${saved.name||""}"></label>
+      <label class="field"><span>WhatsApp number</span><input id="cp" type="tel" autocomplete="tel" placeholder="080..." value="${saved.phone||""}"></label>
+      <label class="field"><span>State</span><select id="cs">${["Lagos","Abuja (FCT)","Rivers","Oyo","Ogun","Enugu","Kano","Other state"].map(s=>`<option${s===saved.state?" selected":""}>${s}</option>`).join("")}</select></label>
+      <label class="field"><span>Delivery address</span><textarea id="ca" autocomplete="street-address">${saved.address||""}</textarea></label>`;
+    const fee=()=>$("cs").value==="Lagos"?3500:5000;
+    const renderFoot=()=>{
+      const total=bagTotal()+fee();
+      pf.innerHTML=`<div class="row"><span class="muted">Delivery</span><span>${naira(fee())}</span></div>
+        <div class="row total"><span>Total</span><span>${naira(total)}</span></div>
+        <button class="btn primary" id="pay">Pay ${naira(total)} with Paystack</button>
+        <button class="btn wa" id="wa">${ICON.wa}Order on WhatsApp</button>`;
+      $("pay").onclick=()=>place("paystack");
+      $("wa").onclick=()=>place("whatsapp");
+    };
+    $("cs").onchange=renderFoot;renderFoot();
+
+    function place(via){
+      const f={name:$("cn").value.trim(),phone:$("cp").value.trim(),state:$("cs").value,address:$("ca").value.trim()};
+      let ok=true;
+      [["cn",f.name.length>1],["cp",f.phone.replace(/\D/g,"").length>=10],["ca",f.address.length>5]].forEach(([id,good])=>{
+        $(id).parentElement.classList.toggle("bad",!good);if(!good)ok=false;
+      });
+      if(!ok)return;
+      Store.set("savage.customer",f);
+      const order={id:Store.nextId(),createdAt:Date.now(),customer:f,items:bag.map(i=>({...i,price:GARMENTS[i.garment].price})),
+        delivery:fee(),total:bagTotal()+fee(),via,payment:via==="paystack"?"paid":"pending",status:"new"};
+      const save=()=>{
+        Store.saveOrders([order,...Store.orders()]);
+        Store.set("savage.last",order.id);
+        bag=[];saveBag();
+        openPanel("done",order);
+      };
+      if(via==="whatsapp"){
+        const lines=order.items.map(i=>`• ${i.qty}× ${itemName(i)} (${itemMeta(i)})`).join("\n");
+        const msg=`Hi Savage! New order ${order.id}\n${lines}\nTotal: ${naira(order.total)}\n\n${f.name}\n${f.phone}\n${f.address}, ${f.state}`;
+        window.open(`https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
+        save();
+      }else{
+        // demo: stands in for the Paystack popup until the client's keys are connected
+        const b=$("pay");b.disabled=true;b.textContent="Connecting to Paystack…";
+        setTimeout(save,1300);
+      }
+    }
+  },
+
+  done(order){
+    pt.textContent="Order placed";
+    pb.innerHTML=`<div class="done"><div class="tick">${ICON.tick}</div>
+      <h3>${order.payment==="paid"?"Paid. It's printing soon.":"Order sent on WhatsApp"}</h3>
+      <p class="muted">${order.payment==="paid"?"We've got your payment and your order is in the print queue.":"Finish payment in the WhatsApp chat and we'll start printing."}</p>
+      <div class="oid">${order.id}</div>
+      <p class="muted">Updates go to ${order.customer.phone}.<br>Keep this number to track your order.</p></div>`;
+    pf.innerHTML=`<button class="btn primary" id="tr">Track this order</button><button class="btn ghost-btn" id="keep">Keep shopping</button>`;
+    $("tr").onclick=()=>openPanel("track",order.id);
+    $("keep").onclick=closePanel;
+  },
+
+  drops(){
+    pt.textContent="Next drops";
+    // next Saturday 8pm
+    const now=new Date(),next=new Date(now);next.setHours(20,0,0,0);
+    let add=(6-now.getDay()+7)%7;
+    if(add===0&&next<=now)add=7;
+    next.setDate(next.getDate()+add);
+    pb.innerHTML=`<p class="muted">New moments drop every Saturday at 8pm, straight after the big games. Limited prints, then they're gone.</p>
+      <div class="count" id="cd"></div>
+      ${[["Derby Day pack","Saturday · 3 designs"],["The Comeback","Sunday · 1 design"],["Mystery moment","Whenever football goes mad"]]
+        .map(([t,s])=>`<div class="drop"><div class="lock">${ICON.lock}</div><div><b>${t}</b><span>${s}</span></div></div>`).join("")}`;
+    pf.innerHTML=`<button class="btn wa" style="margin:0" id="alert">${ICON.wa}Get drop alerts on WhatsApp</button>`;
+    $("alert").onclick=()=>window.open(`https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent("Hi Savage! Add me to your drop alerts.")}`,"_blank","noopener");
+    const tick=()=>{
+      let s=Math.max(0,Math.floor((next-Date.now())/1000));
+      const parts=[["Days",Math.floor(s/86400)],["Hours",Math.floor(s/3600)%24],["Mins",Math.floor(s/60)%60],["Secs",s%60]];
+      $("cd").innerHTML=parts.map(([l,v])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`).join("");
+    };
+    tick();countT=setInterval(tick,1000);
+  },
+
+  track(id){
+    pt.textContent="Track order";
+    const last=id||Store.get("savage.last","");
+    pb.innerHTML=`<p class="muted" style="margin-bottom:14px">Enter the order number from your confirmation or WhatsApp message.</p>
+      <label class="field"><span>Order number</span><input id="tn" placeholder="SVG-1041" value="${last}"></label>
+      <div id="tres"></div>`;
+    pf.innerHTML=`<button class="btn primary" id="find">Find my order</button>`;
+    const find=()=>{
+      const q=$("tn").value.trim().toUpperCase();
+      const o=Store.orders().find(x=>x.id===q);
+      if(!o){$("tres").innerHTML=q?`<p class="muted" style="color:#ff9b90">We couldn't find ${q}. Check the number in your WhatsApp message.</p>`:"";return}
+      const at=STATUSES.indexOf(o.status);
+      const notes={new:"We've got your order",printing:"Your moment is on the press",ready:"Packed and waiting for the rider",delivered:"Enjoy wearing it"};
+      $("tres").innerHTML=`<div class="item" style="border:0">
+          <div class="mini">${shirtSVG(o.items[0].garment,o.items[0].colour,o.items[0].design)}</div>
+          <div class="meta"><b>${o.id}</b><span>${o.items.reduce((s,i)=>s+i.qty,0)} item(s) · ${naira(o.total)} · ${o.payment==="paid"?"Paid":"Awaiting payment"}</span></div></div>
+        <ul class="steps">${STATUSES.map((s,i)=>`<li class="${i<=at?"ok":""} ${i===at?"now":""}">${STATUS_LABEL[s]}<small>${notes[s]}</small></li>`).join("")}</ul>`;
+    };
+    $("find").onclick=find;
+    $("tn").onkeydown=e=>{if(e.key==="Enter")find()};
+    if(last)find();
+  },
+};
+
+/* input */
+const stage=$("stage");
+let p0=0,x0=0,lastX=0,lastT=0,vel=0,downCard=null,moved=0;
+stage.addEventListener("pointerdown",e=>{
+  dragging=true;p0=pos;x0=lastX=e.clientX;lastT=performance.now();vel=0;moved=0;
+  downCard=e.target.closest(".card");
+  stage.setPointerCapture(e.pointerId);
+  stage.classList.add("grabbing");
+});
+stage.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+  const now=performance.now(),dx=e.clientX-x0;
+  moved=Math.max(moved,Math.abs(dx));
+  pos=p0-dx/XS[1];
+  const dt=Math.max(1,now-lastT);
+  vel=vel*.6+((e.clientX-lastX)/dt)*.4;
+  lastX=e.clientX;lastT=now;
+});
+function endDrag(){
+  if(!dragging)return;
+  dragging=false;
+  stage.classList.remove("grabbing");
+  if(moved<6){
+    if(downCard){
+      const c=cards.find(c=>c.el===downCard);
+      target=Math.round(pos+(mod(c.i-pos+5,N)-5));
+    }else target=Math.round(pos);
+  }else{
+    if(performance.now()-lastT>80)vel=0;
+    target=Math.round(pos-vel*3.2);
+  }
+  if(RM)pos=target;
+}
+stage.addEventListener("pointerup",endDrag);
+stage.addEventListener("pointercancel",endDrag);
+
+let wAcc=0,wLast=0;
+addEventListener("wheel",e=>{
+  if(e.target.closest(".panel"))return;
+  // on phones the page scrolls vertically, so only sideways wheel moves the arc
+  if(W<768&&Math.abs(e.deltaY)>=Math.abs(e.deltaX))return;
+  e.preventDefault();
+  wAcc+=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+  const now=performance.now();
+  if(Math.abs(wAcc)>60&&now-wLast>=260){step(Math.sign(wAcc));wAcc=0;wLast=now}
+},{passive:false});
+function step(d){target=Math.round(target)+d;if(RM)pos=target}
+addEventListener("keydown",e=>{
+  if(e.target.closest("input,textarea,select"))return;
+  if(e.key==="ArrowRight")step(1);
+  else if(e.key==="ArrowLeft")step(-1);
+});
+$("prev").onclick=()=>step(-1);
+$("next").onclick=()=>step(1);
+
+/* pointer offsets for tilt and parallax */
+addEventListener("pointermove",e=>{px=e.clientX/W-.5;py=e.clientY/H-.5},{passive:true});
+
+/* frame loop */
+function frame(ms){
+  const t=ms/1000;
+  if(!dragging)pos+=(target-pos)*(RM?1:.11);
+  intro=Math.min(1,intro+.012);
+  ie=1-Math.pow(1-intro,3);
+  sx+=(px-sx)*.06;sy+=(py-sy)*.06;
+
+  for(const c of cards){
+    const u=mod(c.i-pos+5,N)-5,a=Math.abs(u),sg=Math.sign(u);
+    const x=sg*xAt(a)*ie;
+    let s,z,ry,op=1,blur=0;
+    if(a<1){s=.55+.45*a;z=-260*(1-a);op=a;ry=-sg*16*a}
+    else{s=1/(1+.3*Math.pow(a-1,1.15));z=-110*(a-1);ry=-sg*(16+9*Math.min(2,a-1));blur=Math.max(0,a-1.6)*2.4}
+    if(a>3.4)op=Math.max(0,1-(a-3.4)/.8);
+    const bob=RM?0:Math.sin(t*1.1+c.seed)*H*.006*Math.min(1,a);
+    const y=bob-(1-s)*H*.04;
+    ry+=sx*10;
+    op*=ie;
+    const st=c.el.style,hide=op<.01;
+    if(hide!==c.hide){st.visibility=hide?"hidden":"visible";c.hide=hide}
+    if(hide)continue;
+    st.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) perspective(1300px) translateZ(${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateX(${(-sy*6).toFixed(2)}deg) scale(${(s*(.6+.4*ie)).toFixed(4)})`;
+    st.opacity=op.toFixed(3);
+    // blur in half-pixel steps so the filter is not rebuilt on every frame
+    const f=blur>0?`blur(${(Math.round(blur*2)/2).toFixed(1)}px)`:"";
+    if(f!==c.f){st.filter=f;c.f=f}
+    const zi=a<1?1:Math.round(100-10*a);
+    if(zi!==c.zi){st.zIndex=zi;c.zi=zi}
+  }
+
+  room.style.transform=`translate3d(${-sx*22}px,${-sy*14}px,0) scale(${1.08-.03*ie})`;
+  ghost.style.transform=`translate(calc(-50% - ${sx*40}px),${-sy*16}px) rotate(-6deg)`;
+  letters.forEach((l,i)=>{l.style.transform=`translateY(${(1-ie)*(60+30*i)}px)`});
+
+  if(!dragging&&Math.abs(target-pos)<.02&&comboKey()!==shownKey)tryOn();
+  renderTurn(ms);
+
+  requestAnimationFrame(frame);
+}
+
+addEventListener("resize",layout);
+layout();
+renderCards();
+saveBag();
+document.fonts&&document.fonts.ready.then(movePill);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
