@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Savage Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Pixelify+Sans:wght@700&display=swap" rel="stylesheet">
@@ -141,7 +143,7 @@ button.status:hover{background:rgba(255,255,255,.12)}
 .ditem .meta{flex:1;min-width:0}
 .ditem b{display:block}
 .ditem a{font-size:12px;color:var(--mustard);font-weight:700;text-decoration:none;white-space:nowrap}
-.stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stepper{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .stepper button{height:38px;border-radius:10px;background:rgba(255,255,255,.06);font-size:12px;font-weight:700;color:var(--muted)}
 .stepper button.on{background:#fff;color:var(--ink)}
 .df{padding:16px 22px;border-top:1px solid var(--line);display:flex;gap:10px}
@@ -150,16 +152,73 @@ button.status:hover{background:rgba(255,255,255,.12)}
 .modal.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
 .field{display:block;margin-bottom:14px}
 .field span{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
-.field input[type=text]{width:100%;height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);outline:none}
+.field input[type=text],.field textarea{width:100%;height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);outline:none}
 .field input[type=text]:focus{border-color:var(--mustard)}
 .drop{display:grid;place-items:center;height:150px;border:1.5px dashed rgba(255,255,255,.2);border-radius:14px;color:var(--muted);text-align:center;font-size:13px;cursor:pointer;overflow:hidden}
-.drop img{max-width:100%;max-height:100%;object-fit:contain}
+.drop img{max-width:100%;max-height:136px;object-fit:contain}
 .drop input{display:none}
 .checks{display:flex;gap:8px;flex-wrap:wrap}
 .checks label{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-size:13px;font-weight:600;cursor:pointer}
 .checks i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
 .toast{position:fixed;z-index:60;left:50%;bottom:24px;transform:translate(-50%,20px);padding:12px 16px;border-radius:12px;background:#fff;color:var(--ink);font-weight:700;opacity:0;transition:opacity .3s,transform .4s var(--ease);pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.bad{background:#ff6b5e;color:#fff}
+
+/* sign in */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px}
+.gate form,.gate .card{width:min(380px,100%);padding:28px;border-radius:22px;background:var(--surface);border:1px solid var(--line)}
+.gate .brand{padding:0 0 22px}
+.gate h1{font-size:22px;margin-bottom:6px}
+.gate p{color:var(--muted);line-height:1.5;margin-bottom:18px;font-size:13px}
+.gate code{background:var(--bg);padding:2px 6px;border-radius:6px;color:var(--mustard)}
+.gate .btn{width:100%}
+.inp{width:100%;height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);outline:none;color:#fff}
+.inp:focus{border-color:var(--mustard)}
+textarea.inp{height:auto;min-height:90px;padding:12px 14px;resize:vertical;line-height:1.5}
+select.inp option{color:#111}
+.msg{margin-bottom:14px;padding:10px 12px;border-radius:12px;background:rgba(255,107,94,.14);color:#ffb3aa;font-size:13px}
+.msg:empty{display:none}
+
+/* setup checklist */
+.setup{margin-bottom:22px;padding:16px 18px;border-radius:18px;background:rgba(242,193,78,.08);border:1px solid rgba(242,193,78,.25)}
+.setup h2{font-size:15px;margin-bottom:10px}
+.setup li{list-style:none;display:flex;gap:10px;padding:6px 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.setup li b{color:#fff}
+.setup li i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;margin-top:1px}
+.setup li.ok i{background:var(--delivered);color:var(--ink)}
+.setup li.todo i{background:rgba(255,255,255,.12);color:var(--mustard)}
+.setup code{background:var(--bg);padding:1px 5px;border-radius:5px;color:var(--mustard);font-size:12px}
+
+/* inventory + settings forms */
+.panelbox{border-radius:18px;background:var(--surface);border:1px solid var(--line);padding:18px;margin-bottom:14px}
+.panelbox h2{font-size:15px;margin-bottom:4px}
+.panelbox>p{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+.grid{overflow-x:auto}
+.grid table td,.grid table th{padding:8px 10px;border-bottom:1px solid var(--line)}
+.grid tbody tr{cursor:default}
+.grid input{width:74px;height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);outline:none;color:#fff;text-align:center}
+.grid input:focus{border-color:var(--mustard)}
+.grid input.zero{border-color:#ff6b5e;color:#ffb3aa}
+.grid .sw-dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.rowf{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.rowf>label{flex:1;min-width:140px}
+.rowf>label>span{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.rowf .narrow{flex:0 0 120px;min-width:0}
+.rowf input[type=color]{width:42px;height:42px;padding:3px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;padding-top:18px}
+.chk input{width:16px;height:16px;accent-color:var(--mustard)}
+.del{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--muted);margin-top:18px;flex:none}
+.del:hover{background:rgba(255,107,94,.2);color:#fff}
+.add{height:36px;padding:0 14px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:700;font-size:13px}
+.savebar{position:sticky;bottom:0;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:14px 0;background:linear-gradient(transparent,var(--bg) 30%)}
+.savebar span{font-size:12px;color:var(--muted);margin-right:auto}
+.dcard .acts{display:flex;gap:6px;margin-top:10px}
+.dcard .acts .btn{height:34px;padding:0 10px;font-size:12px;flex:1}
+.kv b,.kv span{word-break:break-word}
+textarea.notefield{width:100%;min-height:70px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);outline:none;color:#fff;resize:vertical;font:inherit;font-size:13px}
+.danger{color:#ff9b90}
+.status[data-s="cancelled"]{--c:#ff6b5e}
+.loading{padding:60px;text-align:center;color:var(--muted)}
 
 @media (max-width:1000px){
   .tiles{grid-template-columns:repeat(2,1fr)}
@@ -180,235 +239,12 @@ button.status:hover{background:rgba(255,255,255,.12)}
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="side">
-    <div class="brand"><b>savage</b><span>Admin</span></div>
-    <a class="nav" href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span class="lbl">Overview</span></a>
-    <a class="nav" href="#orders" data-v="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg><span class="lbl">Orders</span><span class="n" id="nNew"></span></a>
-    <a class="nav" href="#queue" data-v="queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 9V3.5h10V9M7 17H4.5V9h15v8H17"/><path d="M7 14h10v6.5H7z"/></svg><span class="lbl">Print queue</span></a>
-    <a class="nav" href="#designs" data-v="designs"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 3 3 6.2l1.9 4.1 2.1-.9V21h10V9.4l2.1.9L21 6.2 15.5 3c-.5 1.6-1.9 2.6-3.5 2.6S9 4.6 8.5 3z"/></svg><span class="lbl">Designs</span></a>
-    <div class="foot">Demo board with sample orders. Orders placed on the shop in this browser show up here too.<br><a href="./">← View the shop</a></div>
-  </aside>
-  <main class="main" id="main"></main>
-</div>
-
+<div id="root"><div class="loading">Loading…</div></div>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer"></aside>
 <div class="modal" id="modal"></div>
 <div class="toast" id="toast"></div>
-
 <script src="shared/catalog.js"></script>
-<script>
-const $=id=>document.getElementById(id);
-const DAY=864e5;
-
-/* sample orders, generated the same way every load */
-function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function sampleOrders(){
-  const r=rng(7),pick=a=>a[Math.floor(r()*a.length)];
-  const names=["Tunde A.","Chiamaka O.","Emeka N.","Aisha B.","Seyi K.","Ifeanyi U.","Zainab M.","Kelechi E.","Bola F.","Musa I.","Ngozi C.","Femi O.","Halima S.","David O.","Blessing A.","Uche N.","Kemi L.","Ahmed Y."];
-  const states=["Lagos","Lagos","Lagos","Abuja (FCT)","Rivers","Oyo","Ogun","Enugu"];
-  const weights=["spinazola","spinazola","spinazola","spin-names","spin-names","pedri","pedri","stoppage","cooked"];
-  const now=Date.now(),list=[];
-  for(let n=0;n<18;n++){
-    const items=[];
-    const k=r()<.75?1:2;
-    for(let j=0;j<k;j++){
-      const garment=r()<.78?"shirt":"sweater";
-      items.push({design:pick(weights),garment,colour:pick(["black","black","black","mustard","mustard","white","red"]),size:pick(["M","M","L","L","XL","S","XXL"]),qty:r()<.85?1:2,price:GARMENTS[garment].price});
-    }
-    const state=pick(states),delivery=state==="Lagos"?3500:5000;
-    const age=n<5?r()*.5*DAY:n<10?(0.6+r()*1.4)*DAY:(2+r()*4)*DAY;
-    const status=n<4?"new":n<8?pick(["new","printing"]):n<12?pick(["printing","ready"]):"delivered";
-    const via=r()<.6?"paystack":"whatsapp";
-    list.push({id:"SVG-"+(1040-n),createdAt:now-age,sample:true,
-      customer:{name:names[n],phone:"0803 000 "+String(1000+n*37).slice(-4),state,address:"Sample address, "+state},
-      items,delivery,total:items.reduce((s,i)=>s+i.price*i.qty,0)+delivery,via,
-      payment:via==="paystack"||status!=="new"?"paid":"pending",status});
-  }
-  return list;
-}
-const SAMPLES=sampleOrders();
-let overrides=Store.get("savage.admin",{});
-function allOrders(){
-  return [...Store.orders(),...SAMPLES].map(o=>({...o,...(overrides[o.id]||{})})).sort((a,b)=>b.createdAt-a.createdAt);
-}
-function patch(id,change){
-  const shop=Store.orders(),hit=shop.find(o=>o.id===id);
-  if(hit){Object.assign(hit,change);Store.saveOrders(shop)}
-  else{overrides[id]={...(overrides[id]||{}),...change};Store.set("savage.admin",overrides)}
-}
-
-const qtyOf=o=>o.items.reduce((s,i)=>s+i.qty,0);
-const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<60?`${Math.max(1,m)}m ago`:m<1440?`${Math.round(m/60)}h ago`:`${Math.round(m/1440)}d ago`};
-const thumbs=o=>`<div class="thumbs">${o.items.slice(0,3).map(i=>`<i>${shirtSVG(i.garment,i.colour,i.design)}</i>`).join("")}</div>`;
-const itemLine=i=>`${designById(i.design).name} ${GARMENTS[i.garment].label}`;
-const statusPill=(o,btn)=>`<${btn?"button":"span"} class="status" data-s="${o.status}" ${btn?`data-adv="${o.id}" title="Move to next step"`:""}>${STATUS_LABEL[o.status]}</${btn?"button":"span"}>`;
-const payTag=o=>`<span class="pay ${o.payment}">${o.payment==="paid"?"Paid":"Awaiting payment"}</span>`;
-const waLink=(o,text)=>{let p=o.customer.phone.replace(/\D/g,"");if(p.startsWith("0"))p="234"+p.slice(1);return `https://wa.me/${p}?text=${encodeURIComponent(text)}`};
-
-let toastT;
-function toast(t){$("toast").textContent=t;$("toast").classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("on"),2600)}
-
-/* views */
-let filter="all",query="";
-const designState=Store.get("savage.designs",{});
-const uploads=[];
-const V={
-  overview(){
-    const os=allOrders(),today=os.filter(o=>Date.now()-o.createdAt<DAY),week=os.filter(o=>Date.now()-o.createdAt<7*DAY);
-    const toPrint=os.filter(o=>o.status==="new"||o.status==="printing").reduce((s,o)=>s+qtyOf(o),0);
-    const pending=os.filter(o=>o.payment==="pending");
-    const sold={};os.forEach(o=>o.items.forEach(i=>sold[i.design]=(sold[i.design]||0)+i.qty));
-    const top=Object.entries(sold).sort((a,b)=>b[1]-a[1]);
-    return `<div class="top"><h1>Overview</h1><span class="demo">Demo data</span></div>
-    <div class="tiles">
-      <div class="tile"><span>Orders today</span><b>${today.length}</b><small>${today.reduce((s,o)=>s+qtyOf(o),0)} items</small></div>
-      <div class="tile"><span>Revenue, last 7 days</span><b>${naira(week.filter(o=>o.payment==="paid").reduce((s,o)=>s+o.total,0))}</b><small>Paid orders only</small></div>
-      <div class="tile"><span>Items to print</span><b>${toPrint}</b><small>New and printing orders</small></div>
-      <div class="tile"><span>Awaiting payment</span><b>${pending.length}</b><small>WhatsApp orders to follow up</small></div>
-    </div>
-    <div class="cols">
-      <div class="box"><h2>Latest orders <a href="#orders">See all →</a></h2>${table(os.slice(0,6),true)}</div>
-      <div class="box"><h2>Best-selling designs</h2><ol class="rank">${top.map(([id,n],i)=>`<li><span style="color:var(--faint);font-weight:800;width:14px">${i+1}</span><div class="mini">${shirtSVG("shirt","black",id)}</div><div><b>${designById(id).name}</b><span class="sub">${designById(id).note}</span></div><span class="cnt">${n} sold</span></li>`).join("")}</ol></div>
-    </div>`;
-  },
-  orders(){
-    const os=allOrders();
-    const counts={all:os.length};STATUSES.forEach(s=>counts[s]=os.filter(o=>o.status===s).length);
-    const q=query.toLowerCase();
-    const shown=os.filter(o=>(filter==="all"||o.status===filter)&&(!q||o.id.toLowerCase().includes(q)||o.customer.name.toLowerCase().includes(q)));
-    return `<div class="top"><h1>Orders</h1><input class="search" id="q" placeholder="Search order or name" value="${query}"><span class="demo">Demo data</span></div>
-    <div class="filters">${["all",...STATUSES].map(s=>`<button class="fchip ${filter===s?"on":""}" data-f="${s}">${s==="all"?"All":STATUS_LABEL[s]}<em>${counts[s]}</em></button>`).join("")}</div>
-    <div class="box">${table(shown)}</div>`;
-  },
-  queue(){
-    const groups={};
-    allOrders().filter(o=>o.status==="new"||o.status==="printing").forEach(o=>o.items.forEach(i=>{
-      const k=`${i.design}|${i.garment}|${i.colour}`;
-      (groups[k]=groups[k]||{...i,sizes:{},orders:new Set(),n:0});
-      groups[k].sizes[i.size]=(groups[k].sizes[i.size]||0)+i.qty;groups[k].n+=i.qty;groups[k].orders.add(o.id);
-    }));
-    const list=Object.values(groups).sort((a,b)=>b.n-a.n);
-    return `<div class="top"><h1>Print queue</h1><span class="demo">${list.reduce((s,g)=>s+g.n,0)} items to print</span></div>
-    ${list.length?`<div class="queue">${list.map(g=>`<div class="qcard">
-      <div class="art">${shirtSVG(g.garment,g.colour,g.design)}</div>
-      <div><h3>${itemLine(g)}</h3><span class="sub">${colourById(g.colour).name} · ${g.n} to print · ${g.orders.size} order(s)</span></div>
-      <div class="sizes">${SIZES.filter(s=>g.sizes[s]).map(s=>`<span>${s} × ${g.sizes[s]}</span>`).join("")}</div>
-      <button class="btn soft" data-dl="${g.design}|${g.colour}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 2v8m-3.5-3L8 10.5 11.5 7M3 13.5h10"/></svg>Download print file</button>
-    </div>`).join("")}</div>`:`<div class="box none">Nothing to print right now.</div>`}`;
-  },
-  designs(){
-    const sold={};allOrders().forEach(o=>o.items.forEach(i=>sold[i.design]=(sold[i.design]||0)+i.qty));
-    const card=(id,name,note,art)=>{
-      const st=designState[id]||{live:true,trending:id==="spinazola"};
-      return `<div class="dcard ${st.live?"":"off"}"><div class="art">${art}${st.trending?`<span class="flag">Trending</span>`:""}</div>
-      <div class="body"><h3>${name}</h3><p>${note}${sold[id]?` · ${sold[id]} sold`:""}</p>
-      <div class="toggle">Live on shop<button class="sw ${st.live?"on":""}" data-sw="${id}|live" aria-label="Live on shop"></button></div>
-      <div class="toggle">Mark as trending<button class="sw ${st.trending?"on":""}" data-sw="${id}|trending" aria-label="Trending"></button></div></div></div>`;
-    };
-    return `<div class="top"><h1>Designs</h1><button class="btn primary" id="up"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Upload new design</button></div>
-    <div class="designs">${uploads.map(u=>card(u.id,u.name,"Just uploaded",`<img src="${u.src}" alt="">`)).join("")}${DESIGNS.map(d=>card(d.id,d.name,d.note,shirtSVG("shirt","black",d.id))).join("")}</div>`;
-  },
-};
-
-function table(os,compact){
-  if(!os.length)return `<div class="none">No orders here yet.</div>`;
-  return `<table><thead><tr><th>Order</th><th>Customer</th><th class="${compact?"hide-sm":""}">Items</th><th class="hide-sm">Total</th>${compact?"":`<th class="hide-sm">Payment</th>`}<th>Status</th></tr></thead><tbody>
-  ${os.map(o=>`<tr data-o="${o.id}">
-    <td><span class="oid">${o.id}</span>${o.sample?"":`<span class="mine">SHOP</span>`}<span class="sub">${ago(o.createdAt)}</span></td>
-    <td>${o.customer.name}<span class="sub">${o.customer.state}</span></td>
-    <td class="${compact?"hide-sm":""}"><div class="items">${thumbs(o)}<span class="sub">${qtyOf(o)} item${qtyOf(o)>1?"s":""}</span></div></td>
-    <td class="hide-sm"><b>${naira(o.total)}</b></td>
-    ${compact?"":`<td class="hide-sm">${payTag(o)}</td>`}
-    <td>${statusPill(o,true)}</td></tr>`).join("")}</tbody></table>`;
-}
-
-/* order drawer */
-function openOrder(id){
-  const o=allOrders().find(x=>x.id===id);if(!o)return;
-  const next=STATUSES[STATUSES.indexOf(o.status)+1];
-  $("drawer").innerHTML=`<div class="dh"><div><h2>${o.id}</h2><span class="sub">${new Date(o.createdAt).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})} · via ${o.via==="paystack"?"Paystack":"WhatsApp"}</span></div><button class="x" data-close aria-label="Close">✕</button></div>
-  <div class="db">
-    <div class="sect"><h4>Status</h4><div class="stepper">${STATUSES.map(s=>`<button class="${s===o.status?"on":""}" data-set="${s}">${STATUS_LABEL[s]}</button>`).join("")}</div></div>
-    <div class="sect"><h4>Customer</h4><div class="kv"><span>Name</span><b>${o.customer.name}</b><span>WhatsApp</span><span style="color:#fff">${o.customer.phone}</span><span>Deliver to</span><span style="color:#fff">${o.customer.address}</span></div></div>
-    <div class="sect"><h4>Items</h4>${o.items.map(i=>`<div class="ditem"><div class="mini">${shirtSVG(i.garment,i.colour,i.design)}</div>
-      <div class="meta"><b>${i.qty}× ${itemLine(i)}</b><span class="sub">${colourById(i.colour).name} · Size ${i.size} · ${naira(i.price*i.qty)}</span></div>
-      <a href="#" data-dl="${i.design}|${i.colour}">Print file</a></div>`).join("")}</div>
-    <div class="sect"><h4>Payment</h4><div class="kv"><span>Items</span><span style="color:#fff">${naira(o.total-o.delivery)}</span><span>Delivery</span><span style="color:#fff">${naira(o.delivery)}</span><span>Total</span><b>${naira(o.total)}</b><span>Status</span>${payTag(o)}</div></div>
-  </div>
-  <div class="df">
-    <a class="btn wa" href="${waLink(o,`Hi ${o.customer.name.split(" ")[0]}, it's Savage about order ${o.id}. `)}" target="_blank" rel="noopener">WhatsApp customer</a>
-    ${o.payment==="pending"?`<button class="btn soft" data-paid>Mark as paid</button>`:next?`<button class="btn primary" data-set="${next}">Move to ${STATUS_LABEL[next]}</button>`:""}
-  </div>`;
-  $("drawer").dataset.o=id;
-  $("drawer").classList.add("on");$("scrim").classList.add("on");
-}
-function closeAll(){$("drawer").classList.remove("on");$("modal").classList.remove("on");$("scrim").classList.remove("on")}
-$("scrim").onclick=closeAll;
-addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
-
-/* print file: the artwork as a large SVG */
-function downloadArt(designId,colourId){
-  const svg=artSVG(designId,colourId,'width="3000" height="3400"');
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
-  a.download=`savage-${designId}-${colourId}.svg`;
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-}
-
-/* upload modal (demo: kept for this session only) */
-function openUpload(){
-  $("modal").innerHTML=`<div class="dh"><h2>Upload new design</h2><button class="x" data-close aria-label="Close">✕</button></div>
-  <div class="db">
-    <label class="field"><span>Design name</span><input type="text" id="un" placeholder="e.g. The Comeback"></label>
-    <label class="field"><span>Artwork (transparent PNG or SVG)</span><div class="drop" id="ud">Click to choose a file<input type="file" id="uf" accept="image/png,image/svg+xml"></div></label>
-    <div class="field"><span>Available on</span><div class="checks">${COLOURS.map(c=>`<label><input type="checkbox" checked hidden><i style="background:${c.hex}"></i>${c.name}</label>`).join("")}</div></div>
-  </div>
-  <div class="df"><button class="btn soft" data-close>Cancel</button><button class="btn primary" id="ugo">Publish design</button></div>`;
-  let src="";
-  $("uf").onchange=e=>{const f=e.target.files[0];if(!f)return;src=URL.createObjectURL(f);$("ud").innerHTML=`<img src="${src}" alt="">`};
-  $("ud").onclick=()=>$("uf").click();
-  $("ugo").onclick=()=>{
-    const name=$("un").value.trim();
-    if(!name||!src){toast("Add a name and an artwork file");return}
-    uploads.unshift({id:"up"+Date.now(),name,src});
-    closeAll();render();toast(`${name} is live. Shoppers can wear it now.`);
-  };
-  $("modal").classList.add("on");$("scrim").classList.add("on");
-}
-
-/* routing + events */
-function view(){return (location.hash.slice(1)||"overview")}
-function render(){
-  const v=V[view()]?view():"overview";
-  document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("on",n.dataset.v===v));
-  $("main").innerHTML=V[v]();
-  $("nNew").textContent=allOrders().filter(o=>o.status==="new").length||"";
-  const q=$("q");
-  if(q){q.oninput=()=>{query=q.value;const pos=q.selectionStart;render();const n=$("q");n.focus();n.setSelectionRange(pos,pos)}}
-  const up=$("up");if(up)up.onclick=openUpload;
-}
-addEventListener("hashchange",()=>{closeAll();render()});
-document.addEventListener("click",e=>{
-  const t=e.target;
-  const adv=t.closest("[data-adv]");
-  if(adv){e.stopPropagation();const o=allOrders().find(x=>x.id===adv.dataset.adv);const n=STATUSES[(STATUSES.indexOf(o.status)+1)%STATUSES.length];patch(o.id,{status:n});render();toast(`${o.id} → ${STATUS_LABEL[n]}`);return}
-  const set=t.closest("[data-set]");
-  if(set){const id=$("drawer").dataset.o;patch(id,{status:set.dataset.set});render();openOrder(id);toast(`${id} → ${STATUS_LABEL[set.dataset.set]}`);return}
-  if(t.closest("[data-paid]")){const id=$("drawer").dataset.o;patch(id,{payment:"paid"});render();openOrder(id);toast(`${id} marked as paid`);return}
-  const dl=t.closest("[data-dl]");
-  if(dl){e.preventDefault();const [d,c]=dl.dataset.dl.split("|");downloadArt(d,c);return}
-  if(t.closest("[data-close]")){closeAll();return}
-  const row=t.closest("tr[data-o]");
-  if(row){openOrder(row.dataset.o);return}
-  const f=t.closest("[data-f]");
-  if(f){filter=f.dataset.f;render();return}
-  const sw=t.closest("[data-sw]");
-  if(sw){const [id,key]=sw.dataset.sw.split("|");const st=designState[id]||{live:true,trending:id==="spinazola"};st[key]=!st[key];designState[id]=st;Store.set("savage.designs",designState);render();return}
-});
-render();
-</script>
+<script src="shared/admin.js"></script>
 </body>
 </html>

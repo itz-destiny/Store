@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savage: Delivery, Returns and Privacy</title>
+<meta name="description" content="How Savage delivers your order, handles returns and looks after your details.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Pixelify+Sans:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#9E1B14;--mustard:#F2C14E}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#120807;color:#fff;font-family:Inter,system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+main{max-width:720px;margin:0 auto;padding:48px 20px 80px}
+.logo{display:inline-block;padding:6px 12px 8px;background:var(--red);color:var(--mustard);font-family:"Pixelify Sans",monospace;font-size:22px;line-height:1;transform:rotate(-6deg);text-decoration:none;margin-bottom:36px}
+h1{font-size:32px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px}
+.lead{color:rgba(255,255,255,.62);margin-bottom:32px}
+h2{font-size:19px;font-weight:800;margin:32px 0 8px;color:var(--mustard)}
+p{color:rgba(255,255,255,.85);margin-bottom:12px}
+a{color:var(--mustard)}
+.back{display:inline-block;margin-top:40px;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+  <a class="logo" href="./">savage</a>
+  <h1>Delivery, returns and privacy</h1>
+  <p class="lead">Everything you need to know before you order.</p>
+  <div id="body"><p>Loading…</p></div>
+  <a class="back" href="./">← Back to the shop</a>
+</main>
+<script>
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+fetch("/api/catalog").then(r=>r.ok?r.json():Promise.reject()).then(c=>{
+  // "## " lines are headings; other lines are paragraphs, split by blank lines
+  let html="",para=[];
+  const flush=()=>{if(para.length)html+=`<p>${para.map(esc).join("<br>")}</p>`;para=[]};
+  for(const line of String(c.policies||"").split(/\r?\n/)){
+    const t=line.trim();
+    if(t.startsWith("## ")){flush();html+=`<h2>${esc(t.slice(3))}</h2>`}
+    else if(!t)flush();
+    else para.push(t);
+  }
+  flush();
+  document.getElementById("body").innerHTML=html||"<p>Our policies are being written. Message us on WhatsApp with any question.</p>";
+}).catch(()=>{document.getElementById("body").innerHTML="<p>We couldn't load this page. Please refresh.</p>"});
+</script>
+</body>
+</html>

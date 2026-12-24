@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Savage: Wear the Moment</title>
 <meta name="description" content="Football's viral moments, printed on shirts and sweaters. Pick a moment, pick a colour, wear it.">
+<meta name="theme-color" content="#120807">
+<meta property="og:title" content="Savage: Wear the Moment">
+<meta property="og:description" content="Football's viral moments, printed on shirts and sweaters. Pick a moment, pick a colour, wear it.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800;900&family=Pixelify+Sans:wght@700&display=swap" rel="stylesheet">
@@ -132,6 +137,9 @@ input,select,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-s
 .chip:hover{background:rgba(255,255,255,.2)}
 .chip.on{background:#fff;color:var(--ink);text-shadow:none}
 .chip:active{transform:scale(.9)}
+.chip.out{opacity:.38;text-decoration:line-through}
+.chip.out.on{opacity:.6}
+.left{font-size:11px;font-weight:700;color:var(--mustard);margin-left:6px}
 .dots{gap:10px;height:30px;padding-left:2px}
 .dot{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);transition:box-shadow .3s var(--ease)}
 .dot.on{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 0 2px rgba(20,8,7,.9),0 0 0 4px var(--mustard)}
@@ -139,6 +147,14 @@ input,select,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-s
 .add:hover{filter:brightness(1.07)}
 .add:active{transform:scale(.96)}
 .add svg{width:18px;height:18px}
+.add[disabled]{opacity:.55;pointer-events:none}
+.card .tr{position:absolute;top:7%;left:50%;transform:translateX(-50%);padding:3px 8px;border-radius:7px;background:var(--mustard);color:var(--ink);font-size:calc(var(--CW)*.05);font-weight:800;text-shadow:none;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.err{margin:4px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(255,107,94,.14);color:#ffb3aa;font-size:13px;line-height:1.45}
+.note{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(242,193,78,.12);color:var(--mustard);font-size:13px;line-height:1.45}
+.fine{margin-top:12px;font-size:11px;color:rgba(255,255,255,.5);text-align:center;line-height:1.5}
+.fine a{color:rgba(255,255,255,.75)}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 
 /* side panel */
 .panel{position:fixed;z-index:80;top:12px;right:12px;bottom:12px;width:min(400px,calc(100vw - 24px));border-radius:26px;display:flex;flex-direction:column;transform:translateX(calc(100% + 24px));transition:transform .55s var(--ease);-webkit-user-select:text;user-select:text}
@@ -273,8 +289,6 @@ input,select,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-s
 
 <nav class="tabs glass" id="tabs">
   <span class="pill" id="pill"></span>
-  <button class="on" data-g="shirt">Shirts</button>
-  <button data-g="sweater">Sweaters</button>
 </nav>
 
 <aside class="rail glass" id="rail">
@@ -311,7 +325,7 @@ input,select,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-s
     <div class="dots" id="dots"></div>
   </div>
   <div class="grp">
-    <span class="lbl">Size</span>
+    <span class="lbl">Size<span class="left" id="bl"></span></span>
     <div class="chips" id="chips"></div>
   </div>
   <button class="add" id="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add to bag</button>
@@ -327,7 +341,23 @@ input,select,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-s
 
 <script src="shared/catalog.js"></script>
 <script>
-const N=10, EASE="cubic-bezier(.2,.8,.2,1)", SCAN="cubic-bezier(.65,0,.35,1)";
+(async()=>{
+const live=await loadCatalog();
+if(live){
+  // the shop only offers what is switched on
+  for(const k of Object.keys(GARMENTS))if(!GARMENTS[k].live)delete GARMENTS[k];
+  COLOURS.splice(0,COLOURS.length,...COLOURS.filter(c=>c.live!==false));
+  SIZES.splice(0,SIZES.length,...SIZES.filter(s=>SIZE_LIVE[s]!==false));
+}
+if(!DESIGNS.length||!Object.keys(GARMENTS).length||!COLOURS.length||!SIZES.length){
+  // nothing switched on in the admin yet
+  document.querySelector(".buy").innerHTML=`<div class="info" style="padding:8px 10px"><b class="bn">New moments are on the way.</b><p class="muted">Check back soon, or track an order from the menu.</p></div>`;
+  ["stage","model","prev","next","tabs","rail"].forEach(id=>document.getElementById(id).style.display="none");
+  return;
+}
+const D=Math.max(1,DESIGNS.length);
+let K=Math.ceil(10/D);if(K%2)K++;
+const N=D*K, EASE="cubic-bezier(.2,.8,.2,1)", SCAN="cubic-bezier(.65,0,.35,1)";
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $=id=>document.getElementById(id);
 const mod=(a,n)=>((a%n)+n)%n;
@@ -335,8 +365,9 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const root=document.documentElement;
 const LIGHT={mustard:1,white:1};
 
-let garment="shirt", colour="black", size="M";
-let bag=Store.get("savage.bag",[]);
+let garment=GARMENTS.shirt?"shirt":Object.keys(GARMENTS)[0], colour=(COLOURS.find(c=>c.id==="black")||COLOURS[0]).id, size=SIZES.includes("M")?"M":SIZES[0];
+// drop anything in a saved bag that is no longer on sale
+let bag=Store.get("savage.bag",[]).filter(i=>designById(i.design)&&GARMENTS[i.garment]&&COLOURS.some(c=>c.id===i.colour)&&SIZES.includes(i.size)&&i.qty>0);
 
 let W,H,XS;
 function layout(){
@@ -355,9 +386,10 @@ function xAt(a){
 /* cards: one per design, twice round so the arc loops */
 const arc=$("arc"),cards=[];
 for(let i=0;i<N;i++){
-  const d=DESIGNS[i%5],el=document.createElement("div");
+  const d=DESIGNS[i%D]||DESIGNS[0],el=document.createElement("div");
+  if(!d)break;
   el.className="card";
-  el.innerHTML=`<div class="g"></div><div class="nm">${d.name}</div><div class="pr"></div><div class="sheen"></div>`;
+  el.innerHTML=`<div class="g"></div>${d.trending?`<span class="tr">Trending</span>`:""}<div class="nm">${esc(d.name)}</div><div class="pr"></div><div class="sheen"></div>`;
   el.addEventListener("mouseenter",()=>{if(!dragging&&!RM){el.classList.remove("sh");void el.offsetWidth;el.classList.add("sh")}});
   el.addEventListener("animationend",()=>el.classList.remove("sh"));
   arc.appendChild(el);
@@ -375,7 +407,7 @@ function renderCards(){
 let pos=0,target=0,intro=RM?1:0,ie=0,shownKey="";
 let dragging=false,px=0,py=0,sx=0,sy=0;
 const room=$("room"),ghost=$("ghost"),letters=[...ghost.children];
-const currentDesign=()=>DESIGNS[mod(Math.round(target),5)];
+const currentDesign=()=>DESIGNS[mod(Math.round(target),D)];
 const comboKey=()=>`${currentDesign().id}|${garment}|${colour}`;
 
 /* model: the front frame and the 360° turn sprite are shot on chroma green. The green
@@ -617,6 +649,7 @@ function updateBuy(d){
   roll(bn,`${d.name} ${GARMENTS[garment].label}`);
   roll(bp,naira(GARMENTS[garment].price));
   roll(bc,"Colour · "+colourById(colour).name);
+  updateAvail();
   const k=comboKey();
   if(k===thumbKey)return;
   thumbKey=k;
@@ -632,6 +665,7 @@ dots.replaceChildren(...COLOURS.map(c=>{
 function setColour(id){
   if(id===colour)return;
   colour=id;
+  updateAvail();
   dots.querySelectorAll(".dot").forEach((x,i)=>x.classList.toggle("on",COLOURS[i].id===id));
   renderCards();
   updateBuy(currentDesign());
@@ -639,12 +673,31 @@ function setColour(id){
 chips.replaceChildren(...SIZES.map(s=>{
   const b=document.createElement("button");
   b.className="chip"+(s===size?" on":"");b.textContent=s;
-  b.onclick=()=>{size=s;chips.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b))};
+  b.onclick=()=>{size=s;chips.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));updateAvail()};
   return b;
 }));
+/* sizes that are sold out in this garment and colour are crossed out */
+const addBtn=$("add"),ADD_HTML=addBtn.innerHTML;
+const inBag=(g,c,s)=>bag.filter(i=>i.garment===g&&i.colour===c&&i.size===s).reduce((n,i)=>n+i.qty,0);
+function updateAvail(){
+  chips.querySelectorAll(".chip").forEach(x=>{
+    const left=stockLeft(garment,colour,x.textContent);
+    x.classList.toggle("out",left<=0);
+    x.title=left<=0?"Sold out":left<=5?`Only ${left} left`:"";
+  });
+  const left=stockLeft(garment,colour,size),open=SHOP.open&&DESIGNS.length>0;
+  addBtn.disabled=!open||left<=0;
+  addBtn.innerHTML=!open?(DESIGNS.length?"Shop closed":"Coming soon"):left<=0?"Sold out":ADD_HTML;
+  const tagEl=$("bl");if(tagEl)tagEl.textContent=left>0&&left<=5?`${left} left`:"";
+}
 
 /* garment tabs */
 const tabs=$("tabs"),pill=$("pill");
+for(const [id,g] of Object.entries(GARMENTS)){
+  const b=document.createElement("button");
+  b.dataset.g=id;b.textContent=g.plural;if(id===garment)b.className="on";
+  tabs.appendChild(b);
+}
 function movePill(){
   const on=tabs.querySelector("button.on");
   pill.style.width=on.offsetWidth+"px";
@@ -656,16 +709,20 @@ tabs.addEventListener("click",e=>{
   movePill();
   garment=b.dataset.g;
   renderCards();
-  target+=5;
+  updateAvail();
+  target+=N/2;
   if(RM)pos=target;
 });
 
 /* bag */
 const badge=$("badge");
-function saveBag(){Store.set("savage.bag",bag);const n=bag.reduce((s,i)=>s+i.qty,0);badge.textContent=n||"";}
+function saveBag(){Store.set("savage.bag",bag);const n=bag.reduce((s,i)=>s+i.qty,0);badge.textContent=n||"";if(typeof updateAvail==="function")updateAvail()}
 $("add").onclick=()=>{
   const d=currentDesign();
+  const left=stockLeft(garment,colour,size),have=inBag(garment,colour,size);
+  if(have+1>left){toast(left<=0?"That size just sold out":`Only ${left} left in that size, and they're in your bag`);return}
   const hit=bag.find(i=>i.design===d.id&&i.garment===garment&&i.colour===colour&&i.size===size);
+  if(hit&&hit.qty>=SHOP.maxQty){toast(`You can order up to ${SHOP.maxQty} of one item`);return}
   if(hit)hit.qty++;else bag.push({design:d.id,garment,colour,size,qty:1});
   saveBag();
   badge.classList.remove("pop");void badge.offsetWidth;badge.classList.add("pop");
@@ -674,8 +731,8 @@ $("add").onclick=()=>{
 };
 const itemPrice=i=>GARMENTS[i.garment].price*i.qty;
 const bagTotal=()=>bag.reduce((s,i)=>s+itemPrice(i),0);
-const itemName=i=>`${designById(i.design).name} ${GARMENTS[i.garment].label}`;
-const itemMeta=i=>`${colourById(i.colour).name} · Size ${i.size}`;
+const itemName=i=>esc(`${i.design_name||designById(i.design)?.name||"Design"} ${i.garment_label||garmentById(i.garment).label}`);
+const itemMeta=i=>esc(`${i.colour_name||colourById(i.colour).name} · Size ${i.size}`);
 
 let toastT;
 function toast(text){
@@ -727,7 +784,9 @@ const VIEWS={
       <div class="row"><span class="muted">Delivery</span><span class="muted">Worked out at checkout</span></div>
       <button class="btn primary" id="go" style="margin-top:12px">Checkout</button>`;
     pb.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{
-      const i=bag[+b.dataset.q];i.qty+=+b.dataset.d;
+      const i=bag[+b.dataset.q],d=+b.dataset.d;
+      if(d>0&&(inBag(i.garment,i.colour,i.size)+1>stockLeft(i.garment,i.colour,i.size)||i.qty>=SHOP.maxQty)){toast("No more left in that size");return}
+      i.qty+=d;
       if(i.qty<1)bag.splice(+b.dataset.q,1);
       saveBag();VIEWS.bag();
     });
@@ -738,77 +797,108 @@ const VIEWS={
     if(!bag.length)return openPanel("bag");
     pt.textContent="Checkout";
     const saved=Store.get("savage.customer",{});
+    const P=SHOP.payments||{};
+    const areas=SHOP.delivery||[];
     pb.innerHTML=`<p class="muted" style="margin-bottom:14px">${bag.reduce((s,i)=>s+i.qty,0)} item(s) · ${naira(bagTotal())}</p>
-      <label class="field"><span>Full name</span><input id="cn" autocomplete="name" value="${saved.name||""}"></label>
-      <label class="field"><span>WhatsApp number</span><input id="cp" type="tel" autocomplete="tel" placeholder="080..." value="${saved.phone||""}"></label>
-      <label class="field"><span>State</span><select id="cs">${["Lagos","Abuja (FCT)","Rivers","Oyo","Ogun","Enugu","Kano","Other state"].map(s=>`<option${s===saved.state?" selected":""}>${s}</option>`).join("")}</select></label>
-      <label class="field"><span>Delivery address</span><textarea id="ca" autocomplete="street-address">${saved.address||""}</textarea></label>`;
-    const fee=()=>$("cs").value==="Lagos"?3500:5000;
+      ${!SHOP.open?`<div class="note">${esc(SHOP.closedNote||"The shop is closed right now.")}</div>`:""}
+      <div id="cerr"></div>
+      <label class="field"><span>Full name</span><input id="cn" autocomplete="name" maxlength="80" value="${esc(saved.name||"")}"></label>
+      <label class="field"><span>WhatsApp number</span><input id="cp" type="tel" autocomplete="tel" placeholder="080..." maxlength="24" value="${esc(saved.phone||"")}"></label>
+      <label class="field"><span>Email${P.paystack?" (for your receipt)":" (optional)"}</span><input id="ce" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com" value="${esc(saved.email||"")}"></label>
+      <label class="field"><span>State</span><select id="cs">${areas.map(a=>`<option${a.state===saved.state?" selected":""}>${esc(a.state)}</option>`).join("")}</select></label>
+      <label class="field"><span>Delivery address</span><textarea id="ca" autocomplete="street-address" maxlength="300">${esc(saved.address||"")}</textarea></label>`;
+    const fee=()=>(areas.find(a=>a.state===$("cs").value)||{fee:0}).fee;
     const renderFoot=()=>{
       const total=bagTotal()+fee();
+      const none=!P.paystack&&!P.whatsapp;
       pf.innerHTML=`<div class="row"><span class="muted">Delivery</span><span>${naira(fee())}</span></div>
         <div class="row total"><span>Total</span><span>${naira(total)}</span></div>
-        <button class="btn primary" id="pay">Pay ${naira(total)} with Paystack</button>
-        <button class="btn wa" id="wa">${ICON.wa}Order on WhatsApp</button>`;
-      $("pay").onclick=()=>place("paystack");
-      $("wa").onclick=()=>place("whatsapp");
+        ${P.paystack?`<button class="btn primary" id="pay"${SHOP.open?"":" disabled"}>Pay ${naira(total)} with Paystack</button>`:""}
+        ${P.whatsapp?`<button class="btn wa" id="wa"${SHOP.open?"":" disabled"}${P.paystack?"":' style="margin-top:0"'}>${ICON.wa}Order on WhatsApp</button>`:""}
+        ${none?`<div class="note" style="margin:0">Checkout opens soon. ${SHOP.loaded?"":"We couldn't reach the shop. Check your connection and refresh."}</div>`:""}
+        <p class="fine">By ordering you agree to our <a href="policies" target="_blank" rel="noopener">delivery, returns and privacy policy</a>.</p>`;
+      if(P.paystack)$("pay").onclick=()=>place("paystack");
+      if(P.whatsapp)$("wa").onclick=()=>place("whatsapp");
     };
     $("cs").onchange=renderFoot;renderFoot();
 
-    function place(via){
-      const f={name:$("cn").value.trim(),phone:$("cp").value.trim(),state:$("cs").value,address:$("ca").value.trim()};
+    let busy=false;
+    async function place(via){
+      if(busy)return;
+      const f={name:$("cn").value.trim(),phone:$("cp").value.trim(),email:$("ce").value.trim(),state:$("cs").value,address:$("ca").value.trim()};
       let ok=true;
-      [["cn",f.name.length>1],["cp",f.phone.replace(/\D/g,"").length>=10],["ca",f.address.length>5]].forEach(([id,good])=>{
+      [["cn",f.name.length>1],["cp",f.phone.replace(/\D/g,"").length>=10],["ca",f.address.length>5],
+       ["ce",f.email?/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email):via!=="paystack"]].forEach(([id,good])=>{
         $(id).parentElement.classList.toggle("bad",!good);if(!good)ok=false;
       });
-      if(!ok)return;
+      if(!ok){$("cerr").innerHTML=`<div class="err">${via==="paystack"&&!f.email?"Paystack needs your email to send the receipt.":"Please check the highlighted details."}</div>`;return}
       Store.set("savage.customer",f);
-      const order={id:Store.nextId(),createdAt:Date.now(),customer:f,items:bag.map(i=>({...i,price:GARMENTS[i.garment].price})),
-        delivery:fee(),total:bagTotal()+fee(),via,payment:via==="paystack"?"paid":"pending",status:"new"};
-      const save=()=>{
-        Store.saveOrders([order,...Store.orders()]);
-        Store.set("savage.last",order.id);
+      busy=true;$("cerr").innerHTML="";
+      const btn=$(via==="paystack"?"pay":"wa"),label=btn.innerHTML;
+      btn.disabled=true;btn.innerHTML=`<span class="spin"></span>${via==="paystack"?"Connecting to Paystack…":"Placing your order…"}`;
+      // open the WhatsApp tab now, while the tap still counts, so it isn't blocked as a popup
+      const waWin=via==="whatsapp"?window.open("","_blank"):null;
+      try{
+        const r=await fetch("/api/orders",{method:"POST",headers:{"content-type":"application/json"},
+          body:JSON.stringify({via,customer:f,items:bag.map(({design,garment,colour,size,qty})=>({design,garment,colour,size,qty}))})});
+        const out=await r.json().catch(()=>({}));
+        if(!r.ok){
+          if(out.soldOut)SHOP.stock[out.soldOut.key]=out.soldOut.left;
+          if(out.field){const m={name:"cn",phone:"cp",email:"ce",state:"cs",address:"ca"}[out.field];if(m)$(m).parentElement.classList.add("bad")}
+          throw new Error(out.error||"We couldn't place your order. Please try again.");
+        }
+        Store.set("savage.last",out.order.id);
         bag=[];saveBag();
-        openPanel("done",order);
-      };
-      if(via==="whatsapp"){
-        const lines=order.items.map(i=>`• ${i.qty}× ${itemName(i)} (${itemMeta(i)})`).join("\n");
-        const msg=`Hi Savage! New order ${order.id}\n${lines}\nTotal: ${naira(order.total)}\n\n${f.name}\n${f.phone}\n${f.address}, ${f.state}`;
-        window.open(`https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
-        save();
-      }else{
-        // demo: stands in for the Paystack popup until the client's keys are connected
-        const b=$("pay");b.disabled=true;b.textContent="Connecting to Paystack…";
-        setTimeout(save,1300);
+        if(out.payUrl){location.href=out.payUrl;return}
+        if(out.whatsappUrl){if(waWin&&!waWin.closed){waWin.opener=null;waWin.location.href=out.whatsappUrl}}
+        openPanel("done",{order:out.order,whatsappUrl:out.whatsappUrl,opened:!!(waWin&&!waWin.closed)});
+      }catch(e){
+        if(waWin)waWin.close();
+        $("cerr").innerHTML=`<div class="err">${esc(e.message==="Failed to fetch"?"You seem to be offline. Check your connection and try again.":e.message)}</div>`;
+        pb.scrollTop=0;
+        btn.disabled=false;btn.innerHTML=label;busy=false;
       }
     }
   },
 
-  done(order){
-    pt.textContent="Order placed";
+  done({order,whatsappUrl,opened,note}){
+    pt.textContent=order.payment==="paid"?"Order placed":"Almost done";
+    const paid=order.payment==="paid";
     pb.innerHTML=`<div class="done"><div class="tick">${ICON.tick}</div>
-      <h3>${order.payment==="paid"?"Paid. It's printing soon.":"Order sent on WhatsApp"}</h3>
-      <p class="muted">${order.payment==="paid"?"We've got your payment and your order is in the print queue.":"Finish payment in the WhatsApp chat and we'll start printing."}</p>
-      <div class="oid">${order.id}</div>
-      <p class="muted">Updates go to ${order.customer.phone}.<br>Keep this number to track your order.</p></div>`;
-    pf.innerHTML=`<button class="btn primary" id="tr">Track this order</button><button class="btn ghost-btn" id="keep">Keep shopping</button>`;
+      <h3>${paid?"Paid. It's printing soon.":order.via==="whatsapp"?"Send your order on WhatsApp":"Payment not finished"}</h3>
+      <p class="muted">${paid?"We've got your payment and your order is in the print queue.":order.via==="whatsapp"?"Send the message we filled in for you, finish payment in the chat, and we'll start printing.":"Your order is saved. Finish paying to send it to print."}</p>
+      ${note?`<div class="note" style="margin-top:14px">${esc(note)}</div>`:""}
+      <div class="oid">${esc(order.id)}</div>
+      <p class="muted">${naira(order.total)} · ${order.items.reduce((s,i)=>s+i.qty,0)} item(s)<br>Keep this number to track your order.</p></div>`;
+    pf.innerHTML=`${!paid&&order.via==="whatsapp"&&whatsappUrl?`<a class="btn wa" style="margin:0 0 10px;text-decoration:none" href="${esc(whatsappUrl)}" target="_blank" rel="noopener">${ICON.wa}${opened?"Open WhatsApp again":"Open WhatsApp"}</a>`:""}
+      ${!paid&&order.via==="paystack"&&order.status!=="cancelled"?`<button class="btn primary" id="repay" style="margin-bottom:10px">Pay ${naira(order.total)} now</button>`:""}
+      <button class="btn ${paid?"primary":"ghost-btn"}" id="tr" style="margin-top:0">Track this order</button><button class="btn ghost-btn" id="keep">Keep shopping</button>`;
     $("tr").onclick=()=>openPanel("track",order.id);
     $("keep").onclick=closePanel;
+    const rp=$("repay");
+    if(rp)rp.onclick=async()=>{
+      rp.disabled=true;rp.innerHTML=`<span class="spin"></span>Connecting to Paystack…`;
+      try{
+        const r=await fetch("/api/orders",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({retry:order.id})});
+        const out=await r.json().catch(()=>({}));
+        if(!r.ok)throw new Error(out.error||"Please try again.");
+        if(out.payUrl)location.href=out.payUrl;else openPanel("done",{order:out.order});
+      }catch(e){rp.disabled=false;rp.textContent="Try again";toast(e.message)}
+    };
   },
 
   drops(){
     pt.textContent="Next drops";
-    // next Saturday 8pm
-    const now=new Date(),next=new Date(now);next.setHours(20,0,0,0);
-    let add=(6-now.getDay()+7)%7;
+    const dr=SHOP.drops||{note:"New moments drop every Saturday at 8pm.",day:6,hour:20,items:[]};
+    const now=new Date(),next=new Date(now);next.setHours(dr.hour,0,0,0);
+    let add=(dr.day-now.getDay()+7)%7;
     if(add===0&&next<=now)add=7;
     next.setDate(next.getDate()+add);
-    pb.innerHTML=`<p class="muted">New moments drop every Saturday at 8pm, straight after the big games. Limited prints, then they're gone.</p>
+    pb.innerHTML=`<p class="muted">${esc(dr.note)}</p>
       <div class="count" id="cd"></div>
-      ${[["Derby Day pack","Saturday · 3 designs"],["The Comeback","Sunday · 1 design"],["Mystery moment","Whenever football goes mad"]]
-        .map(([t,s])=>`<div class="drop"><div class="lock">${ICON.lock}</div><div><b>${t}</b><span>${s}</span></div></div>`).join("")}`;
-    pf.innerHTML=`<button class="btn wa" style="margin:0" id="alert">${ICON.wa}Get drop alerts on WhatsApp</button>`;
-    $("alert").onclick=()=>window.open(`https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent("Hi Savage! Add me to your drop alerts.")}`,"_blank","noopener");
+      ${(dr.items||[]).map(d=>`<div class="drop"><div class="lock">${ICON.lock}</div><div><b>${esc(d.title)}</b><span>${esc(d.sub)}</span></div></div>`).join("")}`;
+    pf.innerHTML=BRAND.whatsapp?`<button class="btn wa" style="margin:0" id="alert">${ICON.wa}Get drop alerts on WhatsApp</button>`:"";
+    if(BRAND.whatsapp)$("alert").onclick=()=>window.open(`https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent("Hi Savage! Add me to your drop alerts.")}`,"_blank","noopener");
     const tick=()=>{
       let s=Math.max(0,Math.floor((next-Date.now())/1000));
       const parts=[["Days",Math.floor(s/86400)],["Hours",Math.floor(s/3600)%24],["Mins",Math.floor(s/60)%60],["Secs",s%60]];
@@ -821,25 +911,69 @@ const VIEWS={
     pt.textContent="Track order";
     const last=id||Store.get("savage.last","");
     pb.innerHTML=`<p class="muted" style="margin-bottom:14px">Enter the order number from your confirmation or WhatsApp message.</p>
-      <label class="field"><span>Order number</span><input id="tn" placeholder="SVG-1041" value="${last}"></label>
+      <label class="field"><span>Order number</span><input id="tn" placeholder="SVG-1041" value="${esc(last)}"></label>
       <div id="tres"></div>`;
     pf.innerHTML=`<button class="btn primary" id="find">Find my order</button>`;
-    const find=()=>{
-      const q=$("tn").value.trim().toUpperCase();
-      const o=Store.orders().find(x=>x.id===q);
-      if(!o){$("tres").innerHTML=q?`<p class="muted" style="color:#ff9b90">We couldn't find ${q}. Check the number in your WhatsApp message.</p>`:"";return}
+    let seq=0;
+    const find=async()=>{
+      const q=$("tn").value.trim().toUpperCase(),me=++seq;
+      if(!q){$("tres").innerHTML="";return}
+      $("tres").innerHTML=`<p class="muted">Looking up ${esc(q)}…</p>`;
+      let o,msg;
+      try{
+        const r=await fetch("/api/orders?id="+encodeURIComponent(q));
+        const out=await r.json().catch(()=>({}));
+        if(r.ok)o=out.order;else msg=out.error;
+      }catch{msg="You seem to be offline. Check your connection and try again."}
+      if(me!==seq||panelView!=="track")return;
+      if(!o){$("tres").innerHTML=`<p class="muted" style="color:#ff9b90">${esc(msg||`We couldn't find ${q}.`)}</p>`;return}
       const at=STATUSES.indexOf(o.status);
-      const notes={new:"We've got your order",printing:"Your moment is on the press",ready:"Packed and waiting for the rider",delivered:"Enjoy wearing it"};
+      const notes={new:o.payment==="paid"?"We've got your order":"Waiting for your payment",printing:"Your moment is on the press",ready:"Packed and waiting for the rider",delivered:"Enjoy wearing it"};
+      const first=o.items[0];
       $("tres").innerHTML=`<div class="item" style="border:0">
-          <div class="mini">${shirtSVG(o.items[0].garment,o.items[0].colour,o.items[0].design)}</div>
-          <div class="meta"><b>${o.id}</b><span>${o.items.reduce((s,i)=>s+i.qty,0)} item(s) · ${naira(o.total)} · ${o.payment==="paid"?"Paid":"Awaiting payment"}</span></div></div>
-        <ul class="steps">${STATUSES.map((s,i)=>`<li class="${i<=at?"ok":""} ${i===at?"now":""}">${STATUS_LABEL[s]}<small>${notes[s]}</small></li>`).join("")}</ul>`;
+          <div class="mini">${shirtSVG(first.garment,first.colour,first.design)}</div>
+          <div class="meta"><b>${esc(o.id)}</b><span>${o.items.reduce((s,i)=>s+i.qty,0)} item(s) · ${naira(o.total)} · ${o.payment==="paid"?"Paid":"Awaiting payment"}</span></div></div>
+        ${o.status==="cancelled"?`<div class="err">This order was cancelled${o.payment==="paid"?"":" because it wasn't paid in time"}. Message us on WhatsApp if that's a mistake.</div>`:
+        `<ul class="steps">${STATUSES.map((s,i)=>`<li class="${i<=at?"ok":""} ${i===at?"now":""}">${STATUS_LABEL[s]}<small>${notes[s]}</small></li>`).join("")}</ul>`}
+        ${o.payment!=="paid"&&o.via==="paystack"&&o.status!=="cancelled"?`<button class="btn primary" id="tpay">Pay ${naira(o.total)} now</button>`:""}`;
+      const tp=$("tpay");if(tp)tp.onclick=()=>openPanel("done",{order:o});
     };
     $("find").onclick=find;
     $("tn").onkeydown=e=>{if(e.key==="Enter")find()};
     if(last)find();
   },
 };
+
+/* back from Paystack: confirm the payment with the server, then show the result */
+async function returnFromPaystack(){
+  const u=new URL(location.href),ref=u.searchParams.get("reference")||u.searchParams.get("trxref"),id=u.searchParams.get("order");
+  if(!id)return;
+  const cancelled=u.searchParams.has("cancelled");
+  history.replaceState(null,"",location.pathname);
+  pt.textContent="Checking your payment";
+  panel.classList.add("open");panel.setAttribute("aria-hidden","false");panelView="done";setRail("done");
+  pb.innerHTML=`<div class="done"><div class="tick"><span class="spin" style="width:30px;height:30px"></span></div><h3>Checking with Paystack…</h3><p class="muted">This takes a few seconds.</p></div>`;pf.innerHTML="";
+  let order,note;
+  try{
+    if(ref&&!cancelled){
+      for(let n=0;n<4;n++){
+        const r=await fetch("/api/paystack?reference="+encodeURIComponent(ref));
+        const out=await r.json().catch(()=>({}));
+        if(r.ok){order=out.order;if(out.paid)break;if(out.mismatch){note="The amount paid didn't match your order. We'll check it and message you.";break}}
+        else{note=out.error;break}
+        await new Promise(r=>setTimeout(r,1800));
+      }
+    }
+    if(!order){
+      const r=await fetch("/api/orders?id="+encodeURIComponent(id));
+      if(r.ok)order=(await r.json()).order;
+    }
+  }catch{note="We couldn't confirm the payment because you seem to be offline. Your order number is below; track it when you're back online."}
+  if(!order){openPanel("track",id);return}
+  if(order.payment!=="paid"&&!note)note=cancelled?"You left the Paystack page before paying.":"Paystack hasn't confirmed the payment yet. If you were charged, it will show here within a few minutes.";
+  Store.set("savage.last",order.id);
+  openPanel("done",{order,note});
+}
 
 /* input */
 const stage=$("stage");
@@ -946,6 +1080,9 @@ renderCards();
 saveBag();
 document.fonts&&document.fonts.ready.then(movePill);
 requestAnimationFrame(frame);
+updateAvail();
+returnFromPaystack();
+})();
 </script>
 </body>
 </html>
